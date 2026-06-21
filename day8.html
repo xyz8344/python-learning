@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI 写代码，你来读 — Day 8</title>
+<style>
+  :root { --bg:#1e1e2e; --surface:#282840; --surface2:#333355; --text:#e0e0e8; --text2:#a0a0b8; --accent:#7dcfff; --green:#7dcea0; --yellow:#f0c060; --red:#f08080; --code-bg:#1a1a2e; --border:#404060; }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:-apple-system,"Microsoft YaHei","PingFang SC",sans-serif; background:var(--bg); color:var(--text); line-height:1.7; min-height:100vh; }
+  .container { max-width:720px; margin:0 auto; padding:24px 18px 60px; }
+  .topbar { display:flex; align-items:center; justify-content:space-between; padding:12px 0 20px; border-bottom:1px solid var(--border); margin-bottom:8px; }
+  .logo { font-size:1.2em; font-weight:700; } .logo span{color:var(--accent)}
+  .day-badge{background:var(--accent);color:#1e1e2e;padding:4px 12px;border-radius:20px;font-size:0.85em;font-weight:700}
+  .day-nav{display:flex;gap:8px;margin:16px 0 20px}
+  .day-nav a{text-decoration:none;color:var(--text2);font-size:0.85em;padding:4px 10px;border-radius:14px;background:var(--surface);border:1px solid var(--border);transition:all 0.15s}
+  .day-nav a:hover{border-color:var(--accent);color:var(--accent)} .day-nav a.active{background:var(--accent);color:#1e1e2e;border-color:var(--accent);font-weight:700}
+  .progress-wrap{display:flex;gap:4px;margin-bottom:24px}
+  .progress-dot{width:100%;height:4px;border-radius:2px;background:var(--border)} .progress-dot.done{background:var(--green)} .progress-dot.current{background:var(--accent)}
+  h1{font-size:1.6em;margin-bottom:6px} .subtitle{color:var(--text2);font-size:0.95em;margin-bottom:24px}
+  .section{background:var(--surface);border-radius:10px;padding:20px;margin-bottom:18px;border:1px solid var(--border)}
+  .section h2{font-size:1.15em;margin-bottom:12px;display:flex;align-items:center;gap:8px} .section h2 .icon{font-size:1.3em}
+  .concept-card{background:var(--surface2);border-radius:8px;padding:14px 16px;margin:10px 0;border-left:3px solid var(--accent)}
+  .concept-card .label{font-size:0.8em;color:var(--accent);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px}
+  .analogy{background:linear-gradient(135deg,#2a2a40,#303050);border-radius:8px;padding:14px 16px;margin:12px 0;display:flex;align-items:center;gap:12px}
+  .analogy .emoji{font-size:2em;flex-shrink:0}
+  .warn-box{background:#302820;border-left:3px solid var(--yellow);border-radius:6px;padding:10px 14px;margin:10px 0;font-size:0.9em}
+  .error-block{background:#1a0a0a;border:2px solid var(--red);border-radius:8px;padding:14px;margin:10px 0;font-family:"Cascadia Code","Consolas",monospace;font-size:0.85em;color:var(--red);line-height:1.6}
+  .error-block .trace{color:#888}
+  .error-block .pointer{color:var(--yellow)}
+  .error-block .msg{color:var(--red);font-weight:700}
+  .code-block{background:var(--code-bg);border-radius:8px;margin:10px 0;font-family:"Cascadia Code","Fira Code","JetBrains Mono","Consolas",monospace;font-size:0.9em;border:1px solid var(--border);overflow:hidden}
+  .code-bar{display:flex;align-items:center;gap:6px;padding:10px 14px;background:#222236;border-bottom:1px solid var(--border)}
+  .code-dot{width:10px;height:10px;border-radius:50%} .code-dot.r{background:#ff5f57} .code-dot.y{background:#febc2e} .code-dot.g{background:#28c840}
+  .code-bar .file{margin-left:10px;color:#777;font-size:0.8em}
+  .line-explanation{display:none;background:var(--surface2);margin:4px 16px 10px;padding:10px 14px;border-radius:6px;font-family:-apple-system,"Microsoft YaHei",sans-serif;font-size:0.88em;color:var(--text2);border-left:2px solid var(--accent);line-height:1.7;animation:fadeIn 0.2s}
+  .line-explanation.show{display:block} @keyframes fadeIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}
+  .quiz-q{font-size:1em;margin-bottom:12px;font-weight:600}
+  .quiz-code{background:var(--code-bg);border-radius:6px;padding:8px 14px;font-family:"Cascadia Code","Consolas",monospace;font-size:0.9em;margin:8px 0;border:1px solid var(--border)}
+  .quiz-options{display:flex;flex-direction:column;gap:8px;margin:12px 0}
+  .quiz-opt{background:var(--code-bg);border:2px solid var(--border);border-radius:8px;padding:10px 14px;cursor:pointer;transition:all 0.15s;display:flex;align-items:center;gap:10px}
+  .quiz-opt:hover{border-color:var(--accent);background:#2a2a40} .quiz-opt.selected{border-color:var(--accent);background:#2a2a40}
+  .quiz-opt.correct{border-color:var(--green);background:#1a3020} .quiz-opt.wrong{border-color:var(--red);background:#301a1a}
+  .quiz-opt .letter{width:28px;height:28px;border-radius:50%;background:var(--surface2);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:0.85em;flex-shrink:0}
+  .btn{background:var(--accent);color:#1e1e2e;border:none;padding:10px 22px;border-radius:8px;font-size:0.95em;font-weight:700;cursor:pointer;transition:opacity 0.15s} .btn:hover{opacity:0.85} .btn:disabled{opacity:0.4;cursor:not-allowed}
+  .feedback{padding:10px 14px;border-radius:8px;margin-top:10px;display:none;font-weight:600} .feedback.show{display:block} .feedback.ok{background:#1a3020;color:var(--green)} .feedback.ko{background:#301a1a;color:var(--red)}
+  .phase-badge{display:inline-block;padding:6px 14px;border-radius:16px;font-size:0.85em;font-weight:700;margin-bottom:16px;background:var(--red);color:#fff}
+  @media(max-width:480px){.container{padding:12px 10px 40px}h1{font-size:1.35em}.section{padding:14px}.analogy{flex-direction:column;text-align:center}}
+</style>
+<script>
+if (window.parent !== window) {
+  document.addEventListener('DOMContentLoaded', function() {
+    var els = document.querySelectorAll('.topbar, .day-nav, .progress-wrap');
+    els.forEach(function(el) { el.style.display = 'none'; });
+    // 调整padding
+    var c = document.querySelector('.container');
+    if (c) c.style.paddingTop = '0';
+  });
+  // 立即执行（在DOM可能已加载的情况下）
+  (function() {
+    var els = document.querySelectorAll('.topbar, .day-nav, .progress-wrap');
+    els.forEach(function(el) { el.style.display = 'none'; });
+    var c = document.querySelector('.container');
+    if (c) c.style.paddingTop = '0';
+  })();
+}
+</script>
+</head>
+<body>
+<div class="container">
+  <div class="topbar"><div class="logo">🐍 <span>AI 写代码</span>，你来读</div><div class="day-badge">Day 8 / 21</div></div>
+  <div class="day-nav"><a href="day7.html">← Day 7</a><a href="day1.html">1</a><a href="day7.html">7</a><a href="day8.html" class="active">8</a><span style="color:var(--border)">···</span><a href="day21.html" style="opacity:0.4">21</a></div>
+  <div class="progress-wrap" id="progressBar"></div>
+
+  <div class="phase-badge">🐛 第二阶段 · 排错思维</div>
+  <h1>AI 代码报错了？先看最后一行</h1>
+  <p class="subtitle">报错不是坏事——它是 Python 在帮你定位问题。学会读报错，排错快 10 倍。</p>
+
+  <div class="section">
+    <h2><span class="icon">😱</span> 看到报错别慌</h2>
+    <div class="analogy"><div class="emoji">🧭</div><div><strong>报错信息 = GPS 导航</strong><br>它不仅告诉你"出事了"，还告诉你：<br>① 出了什么事（错误类型）<br>② 在哪出的（第几行）<br>③ 为什么（具体原因）</div></div>
+  </div>
+
+  <div class="section">
+    <h2><span class="icon">🔍</span> 读懂一条完整的报错</h2>
+    <p style="color:var(--text2);margin-bottom:8px;">假设你运行了这段代码：</p>
+    <div class="code-block">
+      <div class="code-bar"><span class="code-dot r"></span><span class="code-dot y"></span><span class="code-dot g"></span><span class="file">broken.py</span></div>
+      <div style="padding:8px 16px;font-family:monospace;font-size:0.88em;">
+        <span style="color:#6a9955">1</span> &nbsp;name = <span style="color:#ce9178">"张三"</span><br>
+        <span style="color:#6a9955">2</span> &nbsp;<span style="color:#dcdcaa">print</span>(<span style="color:#f08080">naem</span>)
+      </div>
+    </div>
+    <p style="margin-top:8px;">运行后，你看到：</p>
+    <div class="error-block">
+      <span class="trace">Traceback (most recent call last):</span><br>
+      <span class="trace">&nbsp;&nbsp;File "broken.py", </span><span class="pointer">line 2</span><span class="trace">, in &lt;module&gt;</span><br>
+      <span class="trace">&nbsp;&nbsp;&nbsp;&nbsp;</span>print(naem)<br>
+      <span class="msg">NameError: name 'naem' is not defined</span>
+    </div>
+    <div class="concept-card" style="margin-top:10px;">
+      <div class="label">三步读懂任何报错</div>
+      <strong>① 看最后一行</strong> → 错误类型 + 原因<br>
+      <code style="color:var(--red)">NameError</code>（名字错误）+ <code style="color:var(--text2)">'naem' is not defined</code>（naem 没定义）<br><br>
+      <strong>② 看第几行</strong> → <code style="color:var(--yellow)">line 2</code><br>
+      说明问题出在第 2 行。<br><br>
+      <strong>③ 看具体位置</strong> → <code>print(naem)</code><br>
+      naem 写错了！应该是 name。
+    </div>
+  </div>
+
+  <div class="section">
+    <h2><span class="icon">📋</span> 六大常见报错速查</h2>
+    <p style="color:var(--text2);margin-bottom:12px;">接下来几天会逐一详解。今天先认识它们长什么样：</p>
+
+    <table style="width:100%;border-collapse:collapse;font-size:0.9em;">
+      <tr style="border-bottom:1px solid var(--border);"><th style="padding:10px 8px;text-align:left;color:var(--accent);">错误类型</th><th style="padding:10px 8px;text-align:left;">含义</th><th style="padding:10px 8px;text-align:left;">常见原因</th></tr>
+      <tr style="border-bottom:1px solid var(--border);"><td style="padding:8px;color:var(--red);font-weight:700;">NameError</td><td style="padding:8px;">名字没定义</td><td style="padding:8px;color:var(--text2);">拼写错误、变量没创建就用、没加引号</td></tr>
+      <tr style="border-bottom:1px solid var(--border);"><td style="padding:8px;color:var(--red);font-weight:700;">TypeError</td><td style="padding:8px;">类型不对</td><td style="padding:8px;color:var(--text2);">字符串+整数、给函数传错参数</td></tr>
+      <tr style="border-bottom:1px solid var(--border);"><td style="padding:8px;color:var(--red);font-weight:700;">IndentationError</td><td style="padding:8px;">缩进错误</td><td style="padding:8px;color:var(--text2);">该缩进没缩进、空格和Tab混用</td></tr>
+      <tr style="border-bottom:1px solid var(--border);"><td style="padding:8px;color:var(--red);font-weight:700;">IndexError</td><td style="padding:8px;">索引越界</td><td style="padding:8px;color:var(--text2);">列表只有5个元素你取了第6个</td></tr>
+      <tr style="border-bottom:1px solid var(--border);"><td style="padding:8px;color:var(--red);font-weight:700;">KeyError</td><td style="padding:8px;">键不存在</td><td style="padding:8px;color:var(--text2);">字典里没这个键</td></tr>
+      <tr><td style="padding:8px;color:var(--red);font-weight:700;">SyntaxError</td><td style="padding:8px;">语法错误</td><td style="padding:8px;color:var(--text2);">少括号、少冒号、中英文符号混用</td></tr>
+    </table>
+  </div>
+
+  <div class="section">
+    <h2><span class="icon">🛠️</span> 排错三步走</h2>
+    <div class="concept-card" style="border-left-color:var(--green);"><div class="label" style="color:var(--green)">Step 1</div><strong>看最后一行</strong> → 确认错误类型</div>
+    <div class="concept-card" style="border-left-color:var(--accent);"><div class="label" style="color:var(--accent)">Step 2</div><strong>找到行号</strong> → 定位到具体代码行</div>
+    <div class="concept-card" style="border-left-color:var(--yellow);"><div class="label" style="color:var(--yellow)">Step 3</div><strong>把报错信息丢回给 AI</strong> → "这段代码报错 NameError: name 'naem' is not defined，帮我修"</div>
+    <p style="margin-top:8px;color:var(--text2);">学会了这三步，以后报错你就不再怕了——你只需要知道<strong>把错误信息准确地告诉 AI</strong>。</p>
+  </div>
+
+  <div class="section" id="quizSection">
+    <h2><span class="icon">✏️</span> 今日测验</h2>
+    <p class="quiz-q">下面报错是什么类型？</p>
+    <div class="error-block" style="font-size:0.8em;"><span class="trace">Traceback (most recent call last):<br>&nbsp;&nbsp;File "test.py", line 3<br>&nbsp;&nbsp;&nbsp;&nbsp;print(x)</span><br><span class="msg">NameError: name 'x' is not defined</span></div>
+    <p style="margin-top:8px;">你应该先去检查什么？</p>
+    <div class="quiz-options" id="quiz1">
+      <div class="quiz-opt" data-choice="A"><span class="letter">A</span> 重装 Python</div>
+      <div class="quiz-opt" data-choice="B"><span class="letter">B</span> 第 3 行有没有定义变量 x</div>
+      <div class="quiz-opt" data-choice="C"><span class="letter">C</span> 检查缩进</div>
+    </div>
+    <button class="btn" id="check1" disabled>检查答案</button><div class="feedback" id="fb1"></div>
+    <div id="allDone" style="display:none;margin-top:16px;padding:12px;background:#1a3020;border-radius:8px;color:var(--green);font-weight:700;">🎉 Day 8 完成！明天学 NameError。</div>
+  </div>
+
+  <div class="section" style="text-align:center;padding:28px;">
+    <p style="color:var(--text2);margin-bottom:12px;">✅ Day 8 完成</p>
+    <p style="margin-bottom:18px;">明天：<strong>NameError：AI 找不到你写的名字</strong></p>
+    <a href="day9.html" class="btn" style="display:inline-block;text-decoration:none;">→ Day 9</a>
+  </div>
+</div>
+
+<script>
+function sq(i,b,f,c,ok,ko){const o=document.querySelectorAll(`#${i} .quiz-opt`),btn=document.getElementById(b),fb=document.getElementById(f);let s=null,d=false;o.forEach(opt=>{opt.addEventListener('click',()=>{if(d)return;o.forEach(x=>x.classList.remove('selected'));opt.classList.add('selected');s=opt.dataset.choice;btn.disabled=false})});btn.addEventListener('click',()=>{if(d)return;d=true;o.forEach(opt=>{opt.classList.remove('correct','wrong');if(opt.dataset.choice===c)opt.classList.add('correct');if(opt.dataset.choice===s&&s!==c)opt.classList.add('wrong')});fb.classList.add('show');fb.className=s===c?'feedback show ok':'feedback show ko';fb.innerHTML=s===c?ok:ko;btn.disabled=true;o.forEach(opt=>opt.style.pointerEvents='none');if(s===c){document.getElementById('allDone').style.display='block';mk(8)}})}
+sq('quiz1','check1','fb1','B','✅ 正确！NameError = 变量没定义。报错指向 line 3，检查第 3 行（或之前）x 有没有被赋值。','❌ NameError 跟缩进没关系。变量 x 没定义就用了——检查前面有没有 x = ...。');
+function mk(d){const p=JSON.parse(localStorage.getItem('py21_progress')||'{}');p[`day${d}`]={completed:true,date:new Date().toISOString()};localStorage.setItem('py21_progress',JSON.stringify(p));rr()}
+function rr(){const p=JSON.parse(localStorage.getItem('py21_progress')||'{}'),b=document.getElementById('progressBar');b.innerHTML='';for(let i=1;i<=21;i++){const d=document.createElement('div');d.className='progress-dot';if(p[`day${i}`]?.completed)d.classList.add('done');if(i===8)d.classList.add('current');d.title=`Day ${i}`;b.appendChild(d)}}
+rr();
+</script>
+</body>
+</html>

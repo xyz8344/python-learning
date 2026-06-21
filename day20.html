@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI 写代码，你来读 — Day 20</title>
+<style>
+  :root { --bg:#1e1e2e; --surface:#282840; --surface2:#333355; --text:#e0e0e8; --text2:#a0a0b8; --accent:#7dcfff; --green:#7dcea0; --yellow:#f0c060; --red:#f08080; --code-bg:#1a1a2e; --border:#404060; }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{font-family:-apple-system,"Microsoft YaHei","PingFang SC",sans-serif;background:var(--bg);color:var(--text);line-height:1.7;min-height:100vh}
+  .container{max-width:720px;margin:0 auto;padding:24px 18px 60px}
+  .topbar{display:flex;align-items:center;justify-content:space-between;padding:12px 0 20px;border-bottom:1px solid var(--border);margin-bottom:8px}
+  .logo{font-size:1.2em;font-weight:700} .logo span{color:var(--accent)}
+  .day-badge{background:var(--accent);color:#1e1e2e;padding:4px 12px;border-radius:20px;font-size:0.85em;font-weight:700}
+  .day-nav{display:flex;gap:8px;margin:16px 0 20px}
+  .day-nav a{text-decoration:none;color:var(--text2);font-size:0.85em;padding:4px 10px;border-radius:14px;background:var(--surface);border:1px solid var(--border);transition:all 0.15s}
+  .day-nav a:hover{border-color:var(--accent);color:var(--accent)} .day-nav a.active{background:var(--accent);color:#1e1e2e;border-color:var(--accent);font-weight:700}
+  .progress-wrap{display:flex;gap:4px;margin-bottom:24px}
+  .progress-dot{width:100%;height:4px;border-radius:2px;background:var(--border)} .progress-dot.done{background:var(--green)} .progress-dot.current{background:var(--accent)}
+  h1{font-size:1.6em;margin-bottom:6px} .subtitle{color:var(--text2);font-size:0.95em;margin-bottom:24px}
+  .section{background:var(--surface);border-radius:10px;padding:20px;margin-bottom:18px;border:1px solid var(--border)}
+  .section h2{font-size:1.15em;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+  .concept-card{background:var(--surface2);border-radius:8px;padding:14px 16px;margin:10px 0;border-left:3px solid var(--accent)}
+  .concept-card .label{font-size:0.8em;color:var(--accent);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px}
+  .prompt-box{background:#1a2a30;border:1px solid var(--accent);border-radius:8px;padding:12px 14px;margin:8px 0;font-size:0.9em}
+  .prompt-box .bad{color:var(--red)}
+  .prompt-box .good{color:var(--green)}
+  .quiz-q{font-size:1em;margin-bottom:12px;font-weight:600}
+  .quiz-options{display:flex;flex-direction:column;gap:8px;margin:12px 0}
+  .quiz-opt{background:var(--code-bg);border:2px solid var(--border);border-radius:8px;padding:10px 14px;cursor:pointer;transition:all 0.15s;display:flex;align-items:center;gap:10px}
+  .quiz-opt:hover{border-color:var(--accent);background:#2a2a40} .quiz-opt.selected{border-color:var(--accent);background:#2a2a40}
+  .quiz-opt.correct{border-color:var(--green);background:#1a3020} .quiz-opt.wrong{border-color:var(--red);background:#301a1a}
+  .quiz-opt .letter{width:28px;height:28px;border-radius:50%;background:var(--surface2);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:0.85em;flex-shrink:0}
+  .btn{background:var(--accent);color:#1e1e2e;border:none;padding:10px 22px;border-radius:8px;font-size:0.95em;font-weight:700;cursor:pointer;transition:opacity 0.15s} .btn:hover{opacity:0.85} .btn:disabled{opacity:0.4;cursor:not-allowed}
+  .feedback{padding:10px 14px;border-radius:8px;margin-top:10px;display:none;font-weight:600} .feedback.show{display:block} .feedback.ok{background:#1a3020;color:var(--green)} .feedback.ko{background:#301a1a;color:var(--red)}
+  @media(max-width:480px){.container{padding:12px 10px 40px}h1{font-size:1.35em}.section{padding:14px}}
+</style>
+<script>
+if (window.parent !== window) {
+  document.addEventListener('DOMContentLoaded', function() {
+    var els = document.querySelectorAll('.topbar, .day-nav, .progress-wrap');
+    els.forEach(function(el) { el.style.display = 'none'; });
+    // 调整padding
+    var c = document.querySelector('.container');
+    if (c) c.style.paddingTop = '0';
+  });
+  // 立即执行（在DOM可能已加载的情况下）
+  (function() {
+    var els = document.querySelectorAll('.topbar, .day-nav, .progress-wrap');
+    els.forEach(function(el) { el.style.display = 'none'; });
+    var c = document.querySelector('.container');
+    if (c) c.style.paddingTop = '0';
+  })();
+}
+</script>
+</head>
+<body>
+<div class="container">
+  <div class="topbar"><div class="logo">🐍 <span>AI 写代码</span>，你来读</div><div class="day-badge">Day 20 / 21</div></div>
+  <div class="day-nav"><a href="day19.html">← Day 19</a><a href="day19.html">19</a><a href="day20.html" class="active">20</a><a href="day21.html" style="opacity:0.4">21</a></div>
+  <div class="progress-wrap" id="progressBar"></div>
+
+  <h1>让 AI 写出你能看懂的代码</h1>
+  <p class="subtitle">这可能是最重要的一课——怎么让 AI 输出你读得懂的代码。</p>
+
+  <div class="section">
+    <h2><span class="icon">❌</span> 差的提示词 vs 好的提示词</h2>
+    <div class="prompt-box"><div class="bad">❌ "帮我写一段 Python 代码"</div>→ AI 输出风格随机，可能没有注释、变量名随意</div>
+    <div class="prompt-box"><div class="good">✅ "帮我写一段 Python，读取 data.csv，计算 score 列的平均值。代码要加中文注释，变量名用拼音+英文都行但要一看就懂。"</div>→ AI 输出的代码有注释、变量名清晰</div>
+  </div>
+
+  <div class="section">
+    <h2><span class="icon">🛠️</span> 四个让代码更可读的提示词技巧</h2>
+    <div class="concept-card" style="border-left-color:var(--green);"><div class="label" style="color:var(--green)">技巧 1：要求注释</div>"每行代码都加中文注释解释它的作用"</div>
+    <div class="concept-card" style="border-left-color:var(--accent);"><div class="label" style="color:var(--accent)">技巧 2：要求类型标注</div>"每个变量旁边用注释标注它的类型（str/int/float/list/dict）"</div>
+    <div class="concept-card" style="border-left-color:var(--yellow);"><div class="label" style="color:var(--yellow)">技巧 3：出错直接丢报错</div>"这段代码报错了：[粘贴完整报错信息]。帮我定位并修复"</div>
+    <div class="concept-card" style="border-left-color:var(--red);"><div class="label" style="color:var(--red)">技巧 4：要求解释</div>"代码写完之后，用通俗语言解释每一段在干什么"</div>
+  </div>
+
+  <div class="section">
+    <h2><span class="icon">📋</span> 通用模板</h2>
+    <div class="prompt-box" style="border-color:var(--green);">
+      <strong>复制这个模板，填上你的需求：</strong><br><br>
+      "帮我写一段 Python 代码，实现 [你的需求]。<br>
+      要求：<br>
+      1. 每行加中文注释<br>
+      2. 变量名用清晰的英文或拼音<br>
+      3. 代码写完后，用通俗语言解释每一段的作用<br>
+      4. 如果有多种实现方式，选最容易看懂的那种"
+    </div>
+  </div>
+
+  <div class="section" id="quizSection">
+    <h2><span class="icon">✏️</span> 今日测验</h2>
+    <p class="quiz-q">AI 写的代码报错了，最好的做法是？</p>
+    <div class="quiz-options" id="quiz1">
+      <div class="quiz-opt" data-choice="A"><span class="letter">A</span> 删了重新写</div>
+      <div class="quiz-opt" data-choice="B"><span class="letter">B</span> 把完整报错信息粘贴给 AI，让它修复</div>
+      <div class="quiz-opt" data-choice="C"><span class="letter">C</span> 一行一行自己改</div>
+    </div>
+    <button class="btn" id="check1" disabled>检查答案</button><div class="feedback" id="fb1"></div>
+    <div id="allDone" style="display:none;margin-top:16px;padding:12px;background:#1a3020;border-radius:8px;color:var(--green);font-weight:700;">🎉 Day 20 完成！只剩最后一天了。</div>
+  </div>
+
+  <div class="section" style="text-align:center;padding:28px;">
+    <p style="color:var(--text2);margin-bottom:12px;">✅ Day 20 完成</p>
+    <p style="margin-bottom:18px;">明天：<strong>21 天前 vs 21 天后</strong> —— 毕业总结</p>
+    <a href="day21.html" class="btn" style="display:inline-block;text-decoration:none;">→ Day 21 毕业</a>
+  </div>
+</div>
+
+<script>
+function sq(i,b,f,c,ok,ko){const o=document.querySelectorAll(`#${i} .quiz-opt`),btn=document.getElementById(b),fb=document.getElementById(f);let s=null,d=false;o.forEach(opt=>{opt.addEventListener('click',()=>{if(d)return;o.forEach(x=>x.classList.remove('selected'));opt.classList.add('selected');s=opt.dataset.choice;btn.disabled=false})});btn.addEventListener('click',()=>{if(d)return;d=true;o.forEach(opt=>{opt.classList.remove('correct','wrong');if(opt.dataset.choice===c)opt.classList.add('correct');if(opt.dataset.choice===s&&s!==c)opt.classList.add('wrong')});fb.classList.add('show');fb.className=s===c?'feedback show ok':'feedback show ko';fb.innerHTML=s===c?ok:ko;btn.disabled=true;o.forEach(opt=>opt.style.pointerEvents='none');if(s===c){document.getElementById('allDone').style.display='block';mk(20)}})}
+sq('quiz1','check1','fb1','B','✅ 正确！Day 8 就学过——把完整报错信息丢给 AI，它自己能修。<br>重点是：复制完整报错，别只复制最后一行。','❌ 自己改太慢，删了重写不一定不出错。最快的方法是把完整报错粘贴给 AI，让它修。');
+function mk(d){const p=JSON.parse(localStorage.getItem('py21_progress')||'{}');p[`day${d}`]={completed:true,date:new Date().toISOString()};localStorage.setItem('py21_progress',JSON.stringify(p));rr()}
+function rr(){const p=JSON.parse(localStorage.getItem('py21_progress')||'{}'),b=document.getElementById('progressBar');b.innerHTML='';for(let i=1;i<=21;i++){const d=document.createElement('div');d.className='progress-dot';if(p[`day${i}`]?.completed)d.classList.add('done');if(i===20)d.classList.add('current');d.title=`Day ${i}`;b.appendChild(d)}}
+rr();
+</script>
+</body>
+</html>

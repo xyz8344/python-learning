@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI 写代码，你来读 — Day 15</title>
+<style>
+  :root { --bg:#1e1e2e; --surface:#282840; --surface2:#333355; --text:#e0e0e8; --text2:#a0a0b8; --accent:#7dcfff; --green:#7dcea0; --yellow:#f0c060; --red:#f08080; --code-bg:#1a1a2e; --border:#404060; }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{font-family:-apple-system,"Microsoft YaHei","PingFang SC",sans-serif;background:var(--bg);color:var(--text);line-height:1.7;min-height:100vh}
+  .container{max-width:720px;margin:0 auto;padding:24px 18px 60px}
+  .topbar{display:flex;align-items:center;justify-content:space-between;padding:12px 0 20px;border-bottom:1px solid var(--border);margin-bottom:8px}
+  .logo{font-size:1.2em;font-weight:700} .logo span{color:var(--accent)}
+  .day-badge{background:var(--accent);color:#1e1e2e;padding:4px 12px;border-radius:20px;font-size:0.85em;font-weight:700}
+  .day-nav{display:flex;gap:8px;margin:16px 0 20px}
+  .day-nav a{text-decoration:none;color:var(--text2);font-size:0.85em;padding:4px 10px;border-radius:14px;background:var(--surface);border:1px solid var(--border);transition:all 0.15s}
+  .day-nav a:hover{border-color:var(--accent);color:var(--accent)} .day-nav a.active{background:var(--accent);color:#1e1e2e;border-color:var(--accent);font-weight:700}
+  .progress-wrap{display:flex;gap:4px;margin-bottom:24px}
+  .progress-dot{width:100%;height:4px;border-radius:2px;background:var(--border)} .progress-dot.done{background:var(--green)} .progress-dot.current{background:var(--accent)}
+  h1{font-size:1.6em;margin-bottom:6px} .subtitle{color:var(--text2);font-size:0.95em;margin-bottom:24px}
+  .section{background:var(--surface);border-radius:10px;padding:20px;margin-bottom:18px;border:1px solid var(--border)}
+  .section h2{font-size:1.15em;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+  .concept-card{background:var(--surface2);border-radius:8px;padding:14px 16px;margin:10px 0;border-left:3px solid var(--accent)}
+  .concept-card .label{font-size:0.8em;color:var(--accent);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px}
+  .analogy{background:linear-gradient(135deg,#2a2a40,#303050);border-radius:8px;padding:14px 16px;margin:12px 0;display:flex;align-items:center;gap:12px}
+  .analogy .emoji{font-size:2em;flex-shrink:0}
+  .code-block{background:var(--code-bg);border-radius:8px;margin:10px 0;font-family:"Cascadia Code","Fira Code","JetBrains Mono","Consolas",monospace;font-size:0.9em;border:1px solid var(--border);overflow:hidden}
+  .code-bar{display:flex;align-items:center;gap:6px;padding:10px 14px;background:#222236;border-bottom:1px solid var(--border)}
+  .code-dot{width:10px;height:10px;border-radius:50%} .code-dot.r{background:#ff5f57} .code-dot.y{background:#febc2e} .code-dot.g{background:#28c840}
+  .code-bar .file{margin-left:10px;color:#777;font-size:0.8em}
+  .code-line{padding:7px 16px;cursor:pointer;transition:background 0.15s;border-left:3px solid transparent;line-height:1.7;display:flex;align-items:baseline}
+  .code-line:hover{background:#2a2a40;border-left-color:var(--accent)} .code-line.active{background:#2a2a40;border-left-color:var(--yellow)}
+  .code-line .ln{flex-shrink:0;width:24px;color:#555;font-size:0.85em;user-select:none;margin-right:16px;text-align:right}
+  .code-line .code-text{flex:1;white-space:pre-wrap}
+  .code-line .comment{color:#6a9955} .code-line .keyword{color:#569cd6} .code-line .string{color:#ce9178} .code-line .number{color:#b5cea8} .code-line .func{color:#dcdcaa} .code-line .highlight{color:var(--yellow)} .code-line .flow{color:#c586c0}
+  .line-explanation{display:none;background:var(--surface2);margin:4px 16px 10px;padding:10px 14px;border-radius:6px;font-family:-apple-system,"Microsoft YaHei",sans-serif;font-size:0.88em;color:var(--text2);border-left:2px solid var(--accent);line-height:1.7;animation:fadeIn 0.2s}
+  .line-explanation.show{display:block} @keyframes fadeIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}
+  .output-preview{background:#0a0a14;border-radius:6px;padding:10px 14px;font-family:"Cascadia Code","Consolas",monospace;font-size:0.88em;color:var(--green);margin-top:6px}
+  .phase-badge{display:inline-block;padding:6px 14px;border-radius:16px;font-size:0.85em;font-weight:700;margin-bottom:16px;background:var(--accent);color:#1e1e2e}
+  .quiz-q{font-size:1em;margin-bottom:12px;font-weight:600}
+  .quiz-options{display:flex;flex-direction:column;gap:8px;margin:12px 0}
+  .quiz-opt{background:var(--code-bg);border:2px solid var(--border);border-radius:8px;padding:10px 14px;cursor:pointer;transition:all 0.15s;display:flex;align-items:center;gap:10px}
+  .quiz-opt:hover{border-color:var(--accent);background:#2a2a40} .quiz-opt.selected{border-color:var(--accent);background:#2a2a40}
+  .quiz-opt.correct{border-color:var(--green);background:#1a3020} .quiz-opt.wrong{border-color:var(--red);background:#301a1a}
+  .quiz-opt .letter{width:28px;height:28px;border-radius:50%;background:var(--surface2);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:0.85em;flex-shrink:0}
+  .btn{background:var(--accent);color:#1e1e2e;border:none;padding:10px 22px;border-radius:8px;font-size:0.95em;font-weight:700;cursor:pointer;transition:opacity 0.15s} .btn:hover{opacity:0.85} .btn:disabled{opacity:0.4;cursor:not-allowed}
+  .feedback{padding:10px 14px;border-radius:8px;margin-top:10px;display:none;font-weight:600} .feedback.show{display:block} .feedback.ok{background:#1a3020;color:var(--green)} .feedback.ko{background:#301a1a;color:var(--red)}
+  @media(max-width:480px){.container{padding:12px 10px 40px}h1{font-size:1.35em}.section{padding:14px}.analogy{flex-direction:column;text-align:center}}
+</style>
+<script>
+if (window.parent !== window) {
+  document.addEventListener('DOMContentLoaded', function() {
+    var els = document.querySelectorAll('.topbar, .day-nav, .progress-wrap');
+    els.forEach(function(el) { el.style.display = 'none'; });
+    // 调整padding
+    var c = document.querySelector('.container');
+    if (c) c.style.paddingTop = '0';
+  });
+  // 立即执行（在DOM可能已加载的情况下）
+  (function() {
+    var els = document.querySelectorAll('.topbar, .day-nav, .progress-wrap');
+    els.forEach(function(el) { el.style.display = 'none'; });
+    var c = document.querySelector('.container');
+    if (c) c.style.paddingTop = '0';
+  })();
+}
+</script>
+</head>
+<body>
+<div class="container">
+  <div class="topbar"><div class="logo">🐍 <span>AI 写代码</span>，你来读</div><div class="day-badge">Day 15 / 21</div></div>
+  <div class="day-nav"><a href="day14.html">← Day 14</a><a href="day14.html">14</a><a href="day15.html" class="active">15</a><a href="day16.html" style="opacity:0.4">16</a><span style="color:var(--border)">···</span><a href="day21.html" style="opacity:0.4">21</a></div>
+  <div class="progress-wrap" id="progressBar"></div>
+
+  <div class="phase-badge">🧠 第三阶段 · 掌控代码</div>
+  <h1>函数：改一个参数就能换一种结果</h1>
+  <p class="subtitle">函数 = 代码的"快捷按钮"。按一下，里面所有代码自动执行。AI 代码里到处都是。</p>
+
+  <div class="section">
+    <h2><span class="icon">🎛️</span> 函数是"参数旋钮"</h2>
+    <div class="analogy"><div class="emoji">☕</div><div><strong>就像自动咖啡机：</strong><br>按下"美式"按钮（参数）→ 机器内部做一堆事 → 出来一杯美式<br>按下"拿铁"按钮（参数）→ 同样的机器 → 出来一杯拿铁<br><br>函数就是封装好的"机器"，<strong>参数决定输出</strong>。</div></div>
+  </div>
+
+  <div class="section">
+    <h2><span class="icon">👆</span> 读懂一个函数</h2>
+    <p style="color:var(--text2);margin-bottom:8px;">AI 写的代码中，最常见的是这种模式——点击每行：</p>
+    <div class="code-block" id="code1">
+      <div class="code-bar"><span class="code-dot r"></span><span class="code-dot y"></span><span class="code-dot g"></span><span class="file">function_demo.py</span></div>
+      <div class="code-line" data-explain="<code>def</code> 是 define（定义）的缩写。<br><code>check_score</code> 是函数名——看到这个名字就能猜到：它检查分数。<br><code>(score)</code> 是<strong>参数</strong>——调用时必须给它一个值。<br>冒号 <code>:</code> 后面是函数体。">
+        <span class="ln">1</span><span class="code-text"><span class="flow">def</span> <span class="func">check_score</span>(score):</span>
+      </div>
+      <div class="code-line" data-explain="<strong>函数体</strong>——就是 if 判断逻辑，跟 Day 4 学的完全一样。<br>函数 = 把一段逻辑包起来，起个名字。">
+        <span class="ln">2</span><span class="code-text">    <span class="flow">if</span> score <span class="keyword">&gt;=</span> <span class="number">60</span>:</span>
+      </div>
+      <div class="code-line" data-explain="<code>return</code> 是<strong>函数的输出</strong>——把结果"扔回去"。<br>调用 <code>check_score(85)</code> 会返回 <code>"及格"</code>。<br>没有 return 的函数也能运行，但不会有返回值。">
+        <span class="ln">3</span><span class="code-text">        <span class="flow">return</span> <span class="string">"及格"</span></span>
+      </div>
+      <div class="code-line" data-explain="">
+        <span class="ln">4</span><span class="code-text">    <span class="flow">else</span>:</span>
+      </div>
+      <div class="code-line" data-explain="">
+        <span class="ln">5</span><span class="code-text">        <span class="flow">return</span> <span class="string">"不及格"</span></span>
+      </div>
+      <div class="code-line" data-explain="<strong>调用函数：</strong>函数名加括号，括号里传参数。<br><code>check_score(85)</code> → score=85 → 返回 "及格"<br><code>check_score(55)</code> → score=55 → 返回 "不及格"<br><br>一个函数可以调用无数次，每次传不同参数。">
+        <span class="ln">6</span><span class="code-text">result <span class="keyword">=</span> <span class="func">check_score</span>(<span class="number">85</span>)</span>
+      </div>
+      <div class="code-line" data-explain="">
+        <span class="ln">7</span><span class="code-text"><span class="func">print</span>(result)</span>
+      </div>
+    </div>
+    <div class="line-explanation" id="explanation1"></div>
+    <div class="output-preview">▶ 及格</div>
+
+    <div class="concept-card" style="margin-top:12px;">
+      <div class="label">函数的三个零件</div>
+      ① <strong>参数</strong>（括号里的变量）→ 输入旋钮<br>
+      ② <strong>函数体</strong>（缩进的代码）→ 内部逻辑<br>
+      ③ <strong>return</strong>（返回值）→ 输出结果
+    </div>
+  </div>
+
+  <div class="section" id="quizSection">
+    <h2><span class="icon">✏️</span> 今日测验</h2>
+    <p class="quiz-q">下面代码输出什么？</p>
+    <div class="quiz-code">def double(x):<br>    return x * 2<br><br>print(double(5))</div>
+    <div class="quiz-options" id="quiz1">
+      <div class="quiz-opt" data-choice="A"><span class="letter">A</span> 5</div>
+      <div class="quiz-opt" data-choice="B"><span class="letter">B</span> 10</div>
+      <div class="quiz-opt" data-choice="C"><span class="letter">C</span> x * 2</div>
+    </div>
+    <button class="btn" id="check1" disabled>检查答案</button><div class="feedback" id="fb1"></div>
+    <div id="allDone" style="display:none;margin-top:16px;padding:12px;background:#1a3020;border-radius:8px;color:var(--green);font-weight:700;">🎉 Day 15 完成！</div>
+  </div>
+
+  <div class="section" style="text-align:center;padding:28px;">
+    <p style="color:var(--text2);margin-bottom:12px;">✅ Day 15 完成</p>
+    <p style="margin-bottom:18px;">明天：<strong>import 后面那串英文是什么</strong> — 模块与工具箱</p>
+    <a href="day16.html" class="btn" style="display:inline-block;text-decoration:none;">→ Day 16</a>
+  </div>
+</div>
+
+<script>
+function sc(b,e,n){const l=document.querySelectorAll(`#${b} .code-line`),x=document.getElementById(e);l.forEach(li=>{li.addEventListener('click',()=>{const w=li.classList.contains('active');l.forEach(a=>a.classList.remove('active'));if(!w){li.classList.add('active');x.innerHTML=li.dataset.explain;x.classList.add('show')}else x.classList.remove('show')})});setTimeout(()=>{if(l[n||0])l[n||0].click()},400)}
+sc('code1','explanation1',0);
+function sq(i,b,f,c,ok,ko){const o=document.querySelectorAll(`#${i} .quiz-opt`),btn=document.getElementById(b),fb=document.getElementById(f);let s=null,d=false;o.forEach(opt=>{opt.addEventListener('click',()=>{if(d)return;o.forEach(x=>x.classList.remove('selected'));opt.classList.add('selected');s=opt.dataset.choice;btn.disabled=false})});btn.addEventListener('click',()=>{if(d)return;d=true;o.forEach(opt=>{opt.classList.remove('correct','wrong');if(opt.dataset.choice===c)opt.classList.add('correct');if(opt.dataset.choice===s&&s!==c)opt.classList.add('wrong')});fb.classList.add('show');fb.className=s===c?'feedback show ok':'feedback show ko';fb.innerHTML=s===c?ok:ko;btn.disabled=true;o.forEach(opt=>opt.style.pointerEvents='none');if(s===c){document.getElementById('allDone').style.display='block';mk(15)}})}
+sq('quiz1','check1','fb1','B','✅ 正确！double(5) 传入 x=5，return 5*2=10。<br>参数是"入口旋钮"，改了参数结果就变。','❌ double(5) 把 5 传给 x，x*2=10，return 10。');
+function mk(d){const p=JSON.parse(localStorage.getItem('py21_progress')||'{}');p[`day${d}`]={completed:true,date:new Date().toISOString()};localStorage.setItem('py21_progress',JSON.stringify(p));rr()}
+function rr(){const p=JSON.parse(localStorage.getItem('py21_progress')||'{}'),b=document.getElementById('progressBar');b.innerHTML='';for(let i=1;i<=21;i++){const d=document.createElement('div');d.className='progress-dot';if(p[`day${i}`]?.completed)d.classList.add('done');if(i===15)d.classList.add('current');d.title=`Day ${i}`;b.appendChild(d)}}
+rr();
+</script>
+</body>
+</html>

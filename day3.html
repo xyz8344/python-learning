@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI 写代码，你来读 — Day 3</title>
+<style>
+  :root {
+    --bg: #1e1e2e; --surface: #282840; --surface2: #333355;
+    --text: #e0e0e8; --text2: #a0a0b8; --accent: #7dcfff;
+    --green: #7dcea0; --yellow: #f0c060; --red: #f08080;
+    --orange: #f0a060;
+    --code-bg: #1a1a2e; --border: #404060; --radius: 10px;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    font-family: -apple-system, "Microsoft YaHei", "PingFang SC", sans-serif;
+    background: var(--bg); color: var(--text); line-height: 1.7; min-height: 100vh;
+  }
+  .container { max-width: 720px; margin: 0 auto; padding: 24px 18px 60px; }
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 12px 0 20px; border-bottom: 1px solid var(--border); margin-bottom: 8px;
+  }
+  .logo { font-size: 1.2em; font-weight: 700; }
+  .logo span { color: var(--accent); }
+  .day-badge { background: var(--accent); color: #1e1e2e; padding: 4px 12px; border-radius: 20px; font-size: 0.85em; font-weight: 700; }
+
+  .day-nav { display: flex; gap: 8px; margin: 16px 0 20px; }
+  .day-nav a {
+    text-decoration: none; color: var(--text2); font-size: 0.85em;
+    padding: 4px 10px; border-radius: 14px; background: var(--surface);
+    border: 1px solid var(--border); transition: all 0.15s;
+  }
+  .day-nav a:hover { border-color: var(--accent); color: var(--accent); }
+  .day-nav a.active { background: var(--accent); color: #1e1e2e; border-color: var(--accent); font-weight: 700; }
+
+  .progress-wrap { display: flex; gap: 4px; margin-bottom: 24px; }
+  .progress-dot { width: 100%; height: 4px; border-radius: 2px; background: var(--border); }
+  .progress-dot.done { background: var(--green); }
+  .progress-dot.current { background: var(--accent); }
+
+  h1 { font-size: 1.6em; margin-bottom: 6px; }
+  .subtitle { color: var(--text2); font-size: 0.95em; margin-bottom: 24px; }
+
+  .section {
+    background: var(--surface); border-radius: var(--radius); padding: 20px;
+    margin-bottom: 18px; border: 1px solid var(--border);
+  }
+  .section h2 { font-size: 1.15em; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+  .section h2 .icon { font-size: 1.3em; }
+
+  .concept-card {
+    background: var(--surface2); border-radius: 8px; padding: 14px 16px;
+    margin: 10px 0; border-left: 3px solid var(--accent);
+  }
+  .concept-card .label { font-size: 0.8em; color: var(--accent); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 4px; }
+
+  .analogy {
+    background: linear-gradient(135deg, #2a2a40, #303050);
+    border-radius: 8px; padding: 14px 16px; margin: 12px 0;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .analogy .emoji { font-size: 2em; flex-shrink: 0; }
+
+  .warn-box {
+    background: #302820; border-left: 3px solid var(--yellow);
+    border-radius: 6px; padding: 10px 14px; margin: 10px 0; font-size: 0.9em;
+  }
+
+  .code-block {
+    background: var(--code-bg); border-radius: 8px; margin: 10px 0;
+    font-family: "Cascadia Code", "Fira Code", "JetBrains Mono", "Consolas", monospace;
+    font-size: 0.9em; border: 1px solid var(--border); overflow: hidden;
+  }
+  .code-bar { display: flex; align-items: center; gap: 6px; padding: 10px 14px; background: #222236; border-bottom: 1px solid var(--border); }
+  .code-dot { width: 10px; height: 10px; border-radius: 50%; }
+  .code-dot.r { background: #ff5f57; } .code-dot.y { background: #febc2e; } .code-dot.g { background: #28c840; }
+  .code-bar .file { margin-left: 10px; color: #777; font-size: 0.8em; }
+  .code-line {
+    padding: 7px 16px; cursor: pointer; transition: background 0.15s;
+    border-left: 3px solid transparent; line-height: 1.7; display: flex; align-items: baseline;
+  }
+  .code-line:hover { background: #2a2a40; border-left-color: var(--accent); }
+  .code-line.active { background: #2a2a40; border-left-color: var(--yellow); }
+  .code-line .ln { flex-shrink: 0; width: 24px; color: #555; font-size: 0.85em; user-select: none; margin-right: 16px; text-align: right; }
+  .code-line .code-text { flex: 1; white-space: pre-wrap; }
+  .code-line .comment { color: #6a9955; }
+  .code-line .keyword { color: #569cd6; }
+  .code-line .string { color: #ce9178; }
+  .code-line .number { color: #b5cea8; }
+  .code-line .func { color: #dcdcaa; }
+  .code-line .highlight { color: var(--yellow); }
+
+  .line-explanation {
+    display: none; background: var(--surface2); margin: 4px 16px 10px;
+    padding: 10px 14px; border-radius: 6px; font-family: -apple-system, "Microsoft YaHei", sans-serif;
+    font-size: 0.88em; color: var(--text2); border-left: 2px solid var(--accent); line-height: 1.7;
+    animation: fadeIn 0.2s;
+  }
+  .line-explanation.show { display: block; }
+  @keyframes fadeIn { from { opacity:0; transform: translateY(-4px); } to { opacity:1; transform: translateY(0); } }
+
+  .output-preview {
+    background: #0a0a14; border-radius: 6px; padding: 10px 14px;
+    font-family: "Cascadia Code", "Consolas", monospace; font-size: 0.88em;
+    color: var(--green); margin-top: 6px;
+  }
+
+  .compare-table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 0.9em; }
+  .compare-table th { background: var(--surface2); padding: 10px 14px; text-align: left; font-weight: 600; border-bottom: 2px solid var(--border); }
+  .compare-table td { padding: 10px 14px; border-bottom: 1px solid var(--border); }
+
+  .quiz-q { font-size: 1em; margin-bottom: 12px; font-weight: 600; }
+  .quiz-code {
+    background: var(--code-bg); border-radius: 6px; padding: 8px 14px;
+    font-family: "Cascadia Code", "Consolas", monospace; font-size: 0.9em;
+    margin: 8px 0; border: 1px solid var(--border);
+  }
+  .quiz-options { display: flex; flex-direction: column; gap: 8px; margin: 12px 0; }
+  .quiz-opt {
+    background: var(--code-bg); border: 2px solid var(--border); border-radius: 8px;
+    padding: 10px 14px; cursor: pointer; transition: all 0.15s;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .quiz-opt:hover { border-color: var(--accent); background: #2a2a40; }
+  .quiz-opt.selected { border-color: var(--accent); background: #2a2a40; }
+  .quiz-opt.correct { border-color: var(--green); background: #1a3020; }
+  .quiz-opt.wrong { border-color: var(--red); background: #301a1a; }
+  .quiz-opt .letter { width: 28px; height: 28px; border-radius: 50%; background: var(--surface2); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.85em; flex-shrink: 0; }
+
+  .btn {
+    background: var(--accent); color: #1e1e2e; border: none; padding: 10px 22px;
+    border-radius: 8px; font-size: 0.95em; font-weight: 700; cursor: pointer; transition: opacity 0.15s;
+  }
+  .btn:hover { opacity: 0.85; }
+  .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  .feedback { padding: 10px 14px; border-radius: 8px; margin-top: 10px; display: none; font-weight: 600; }
+  .feedback.show { display: block; }
+  .feedback.ok { background: #1a3020; color: var(--green); }
+  .feedback.ko { background: #301a1a; color: var(--red); }
+
+  @media (max-width: 480px) {
+    .container { padding: 12px 10px 40px; }
+    h1 { font-size: 1.35em; }
+    .section { padding: 14px; }
+    .analogy { flex-direction: column; text-align: center; }
+  }
+</style>
+<script>
+if (window.parent !== window) {
+  document.addEventListener('DOMContentLoaded', function() {
+    var els = document.querySelectorAll('.topbar, .day-nav, .progress-wrap');
+    els.forEach(function(el) { el.style.display = 'none'; });
+    // 调整padding
+    var c = document.querySelector('.container');
+    if (c) c.style.paddingTop = '0';
+  });
+  // 立即执行（在DOM可能已加载的情况下）
+  (function() {
+    var els = document.querySelectorAll('.topbar, .day-nav, .progress-wrap');
+    els.forEach(function(el) { el.style.display = 'none'; });
+    var c = document.querySelector('.container');
+    if (c) c.style.paddingTop = '0';
+  })();
+}
+</script>
+</head>
+<body>
+
+<div class="container">
+
+  <div class="topbar">
+    <div class="logo">🐍 <span>AI 写代码</span>，你来读</div>
+    <div class="day-badge">Day 3 / 21</div>
+  </div>
+
+  <div class="day-nav">
+    <a href="day2.html">← Day 2</a>
+    <a href="day1.html">Day 1</a>
+    <a href="day2.html">Day 2</a>
+    <a href="day3.html" class="active">Day 3</a>
+    <a href="day4.html" style="opacity:0.4">Day 4</a>
+    <span style="color:var(--border);padding:4px 0;">···</span>
+    <a href="day21.html" style="opacity:0.4">Day 21</a>
+  </div>
+
+  <div class="progress-wrap" id="progressBar"></div>
+
+  <h1>加不加引号，结果天差地别</h1>
+  <p class="subtitle">字符串能拼不能算，数字能算不能拼——搞懂转换，报错不求人。</p>
+
+  <!-- ============ 第一节：回顾 ============ -->
+  <div class="section">
+    <h2><span class="icon">🔄</span> 两天的成果</h2>
+    <p>Day 1 学了 <code>print()</code>、变量、f-string。Day 2 学了类型、= vs ==、变量命名。</p>
+    <p style="margin-top:8px;color:var(--text2);">今天解决一个实际问题：<strong>AI 代码里经常要把数字和文字混在一起用，怎么不报错？</strong></p>
+  </div>
+
+  <!-- ============ 第二节：字符串操作 ============ -->
+  <div class="section">
+    <h2><span class="icon">🧵</span> 字符串可以"拼接"和"重复"</h2>
+
+    <div class="analogy">
+      <div class="emoji">🔗</div>
+      <div>
+        <strong>字符串 + 字符串 = 拼在一起</strong><br>
+        就像把两根绳子接成一根。<br>
+        <code>"你好" + "世界"</code> → <code>"你好世界"</code>
+      </div>
+    </div>
+
+    <p style="margin:10px 0 4px;color:var(--text2);">点击每行看解释：</p>
+    <div class="code-block" id="code1">
+      <div class="code-bar"><span class="code-dot r"></span><span class="code-dot y"></span><span class="code-dot g"></span><span class="file">string_ops.py</span></div>
+      <div class="code-line" data-explain="两个字符串用 <code>+</code> 连接，结果是一个新字符串。<br>注意：<strong>文字必须加引号</strong>，不然电脑会把它当成变量名。">
+        <span class="ln">1</span><span class="code-text">result <span class="keyword">=</span> <span class="string">"你好"</span> + <span class="string">"世界"</span></span>
+      </div>
+      <div class="code-line" data-explain="字符串 <code>*</code> 数字 = 重复 N 次。<br>分隔线代码里经常看到 <code>&quot;-&quot; * 20</code>，就是打印 20 个横杠。">
+        <span class="ln">2</span><span class="code-text">line <span class="keyword">=</span> <span class="string">"-"</span> * <span class="number">20</span>  <span class="comment"># 二十个横杠</span></span>
+      </div>
+      <div class="code-line" data-explain="<code>len()</code> 函数：括号里放字符串，返回它的<strong>字符个数</strong>。<br><code>len(&quot;你好世界&quot;)</code> → 4（你、好、世、界）<br>空格也算一个字符。">
+        <span class="ln">3</span><span class="code-text"><span class="func">print</span>(<span class="builtin">len</span>(result))  <span class="comment"># 4</span></span>
+      </div>
+    </div>
+    <div class="line-explanation" id="explanation1"></div>
+
+    <div class="output-preview">
+      ▶ 运行结果：<br>
+      --------------------<br>
+      4
+    </div>
+  </div>
+
+  <!-- ============ 第三节：数字运算 ============ -->
+  <div class="section">
+    <h2><span class="icon">🔢</span> 数字的五个基本运算</h2>
+
+    <div class="code-block" id="code2">
+      <div class="code-bar"><span class="code-dot r"></span><span class="code-dot y"></span><span class="code-dot g"></span><span class="file">math_ops.py</span></div>
+      <div class="code-line" data-explain="加 + 减 - 乘 * ：跟数学一样。<br>注意：乘号是 <code>*</code>（星号），不是 ×。">
+        <span class="ln">1</span><span class="code-text">a <span class="keyword">=</span> <span class="number">10</span> + <span class="number">5</span>    <span class="comment"># 加法：15</span></span>
+      </div>
+      <div class="code-line" data-explain="<code>/</code> 是普通除法，结果带小数（float）。<br><code>10 / 4</code> → <code>2.5</code>">
+        <span class="ln">2</span><span class="code-text">b <span class="keyword">=</span> <span class="number">10</span> / <span class="number">4</span>    <span class="comment"># 除法（小数）：2.5</span></span>
+      </div>
+      <div class="code-line" data-explain="<code>//</code> 是<strong>整除</strong>——只要整数部分，扔掉小数。<br><code>10 // 4</code> → <code>2</code>（不是 2.5）<br>常用来算"一页放几条，需要几页"这种问题。">
+        <span class="ln">3</span><span class="code-text">c <span class="keyword">=</span> <span class="number">10</span> // <span class="number">4</span>   <span class="comment"># 整除：2</span></span>
+      </div>
+      <div class="code-line" data-explain="<code>%</code> 是<strong>取余数</strong>——除完之后剩多少。<br><code>10 % 4</code> → <code>2</code>（10÷4=2 余 2）<br>常用来判断奇偶：<code>n % 2 == 0</code> 就是偶数。">
+        <span class="ln">4</span><span class="code-text">d <span class="keyword">=</span> <span class="number">10</span> % <span class="number">4</span>    <span class="comment"># 取余：2</span></span>
+      </div>
+      <div class="code-line" data-explain="<code>**</code> 是<strong>乘方</strong>（幂）。<br><code>2 ** 10</code> → <code>1024</code>（2 的 10 次方）">
+        <span class="ln">5</span><span class="code-text">e <span class="keyword">=</span> <span class="number">2</span> ** <span class="number">10</span>   <span class="comment"># 2的10次方：1024</span></span>
+      </div>
+    </div>
+    <div class="line-explanation" id="explanation2"></div>
+
+    <div class="output-preview">
+      ▶ 运行结果：15 &nbsp; 2.5 &nbsp; 2 &nbsp; 2 &nbsp; 1024
+    </div>
+
+    <table class="compare-table" style="margin-top:12px;">
+      <tr><th>符号</th><th>名称</th><th>例子</th><th>结果</th></tr>
+      <tr><td><code>+</code></td><td>加</td><td><code>10 + 5</code></td><td>15</td></tr>
+      <tr><td><code>-</code></td><td>减</td><td><code>10 - 5</code></td><td>5</td></tr>
+      <tr><td><code>*</code></td><td>乘</td><td><code>10 * 5</code></td><td>50</td></tr>
+      <tr><td><code>/</code></td><td>除（小数）</td><td><code>10 / 4</code></td><td>2.5</td></tr>
+      <tr><td><code>//</code></td><td>整除</td><td><code>10 // 4</code></td><td>2</td></tr>
+      <tr><td><code>%</code></td><td>取余数</td><td><code>10 % 4</code></td><td>2</td></tr>
+      <tr><td><code>**</code></td><td>次方</td><td><code>2 ** 10</code></td><td>1024</td></tr>
+    </table>
+  </div>
+
+  <!-- ============ 第四节：类型转换 ============ -->
+  <div class="section">
+    <h2><span class="icon">🔄</span> 类型转换：把文字变数字，数字变文字</h2>
+
+    <div class="warn-box">
+      <strong>这是 AI 代码里最高频的操作之一。</strong><br>
+      从文件里读出来的数据都是字符串，要转成数字才能算。
+    </div>
+
+    <p style="margin:10px 0 4px;color:var(--text2);">三个核心转换函数：</p>
+    <div class="code-block" id="code3">
+      <div class="code-bar"><span class="code-dot r"></span><span class="code-dot y"></span><span class="code-dot g"></span><span class="file">type_cast.py</span></div>
+      <div class="code-line" data-explain="<code>str()</code> 把任何东西变成<strong>字符串</strong>。<br>常用于 f-string 不需要的场景，或拼接输出。">
+        <span class="ln">1</span><span class="code-text">text <span class="keyword">=</span> <span class="builtin">str</span>(<span class="number">84.5</span>)    <span class="comment"># 数字 → 字符串 "84.5"</span></span>
+      </div>
+      <div class="code-line" data-explain="<code>int()</code> 把字符串变成<strong>整数</strong>。<br>⚠️ 字符串必须是纯数字，<code>int(&quot;abc&quot;)</code> 会报错。<br>⚠️ <code>int(&quot;3.14&quot;)</code> 也会报错——它只能转纯整数文本。">
+        <span class="ln">2</span><span class="code-text">num <span class="keyword">=</span> <span class="builtin">int</span>(<span class="string">"42"</span>)    <span class="comment"># 字符串 → 整数 42</span></span>
+      </div>
+      <div class="code-line" data-explain="<code>float()</code> 把字符串变成<strong>小数</strong>。<br>可以转带小数点的文本：<code>float(&quot;3.14&quot;)</code> → <code>3.14</code><br>也可以转整数文本：<code>float(&quot;42&quot;)</code> → <code>42.0</code>">
+        <span class="ln">3</span><span class="code-text">pi <span class="keyword">=</span> <span class="builtin">float</span>(<span class="string">"3.14"</span>)  <span class="comment"># 字符串 → 小数 3.14</span></span>
+      </div>
+    </div>
+    <div class="line-explanation" id="explanation3"></div>
+
+    <div class="concept-card" style="margin-top:12px;border-left-color: var(--green);">
+      <div class="label" style="color:var(--green)">实战场景</div>
+      <strong>AI 帮你写的数据处理代码，经常会看到：</strong><br>
+      <code>value = int(row["分数"])</code> —— 从表格读出的"分数"是字符串，必须转成整数才能算平均值。<br>
+      <code>print("得分：" + str(score))</code> —— 用 + 拼接时要把数字转成字符串。
+    </div>
+  </div>
+
+  <!-- ============ 第五节：实战 ============ -->
+  <div class="section">
+    <h2><span class="icon">🔧</span> 实战：改造一行会报错的代码</h2>
+
+    <p style="color:var(--text2);">昨天这行代码报错了：</p>
+
+    <div class="code-block">
+      <div style="padding:8px 16px;font-family:'Cascadia Code',monospace;">
+        <span style="color:#569cd6">name</span> = <span style="color:#ce9178">"123"</span>; &nbsp;
+        <span style="color:#569cd6">age</span> = <span style="color:#b5cea8">123</span><br>
+        result = name + age &nbsp;<span style="color:#f08080"># ❌ TypeError</span>
+      </div>
+    </div>
+
+    <p style="margin-top:10px;"><strong>两种修法，今天都能看懂了：</strong></p>
+
+    <table class="compare-table">
+      <tr><th>思路</th><th>代码</th><th>结果</th></tr>
+      <tr>
+        <td>把整数转成字符串再拼</td>
+        <td><code>"123" + <span class="builtin" style="color:#4ec9b0">str</span>(123)</code></td>
+        <td style="color:var(--green)">"123123"</td>
+      </tr>
+      <tr>
+        <td>把字符串转成整数再加</td>
+        <td><code><span class="builtin" style="color:#4ec9b0">int</span>("123") + 123</code></td>
+        <td style="color:var(--green)">246</td>
+      </tr>
+    </table>
+
+    <div class="warn-box">
+      <strong>💡 怎么选？看你要什么结果。</strong><br>
+      要拼文字 → 用 <code>str()</code> 转成字符串<br>
+      要做数学 → 用 <code>int()</code> 或 <code>float()</code> 转成数字
+    </div>
+  </div>
+
+  <!-- ============ 第六节：测验 ============ -->
+  <div class="section" id="quizSection">
+    <h2><span class="icon">✏️</span> 今日测验（2 题）</h2>
+
+    <p class="quiz-q">第①题：<code>"5" + "3"</code> 的结果是什么？</p>
+    <div class="quiz-options" id="quiz1">
+      <div class="quiz-opt" data-choice="A"><span class="letter">A</span> 8</div>
+      <div class="quiz-opt" data-choice="B"><span class="letter">B</span> "53"</div>
+      <div class="quiz-opt" data-choice="C"><span class="letter">C</span> 报错</div>
+    </div>
+    <button class="btn" id="check1" disabled>检查答案</button>
+    <div class="feedback" id="fb1"></div>
+
+    <p class="quiz-q" style="margin-top:18px;">第②题：<code>17 % 5</code> 的结果是什么？</p>
+    <div class="quiz-options" id="quiz2">
+      <div class="quiz-opt" data-choice="A"><span class="letter">A</span> 3.4</div>
+      <div class="quiz-opt" data-choice="B"><span class="letter">B</span> 3</div>
+      <div class="quiz-opt" data-choice="C"><span class="letter">C</span> 2</div>
+    </div>
+    <button class="btn" id="check2" disabled>检查答案</button>
+    <div class="feedback" id="fb2"></div>
+
+    <div id="allDone" style="display:none;margin-top:16px;padding:12px;background:#1a3020;border-radius:8px;color:var(--green);font-weight:700;">
+      🎉 两道都答对了！Day 3 完成。
+    </div>
+  </div>
+
+  <div class="section" style="text-align:center; padding:28px;">
+    <p style="color:var(--text2); margin-bottom:12px;">✅ Day 3 完成</p>
+    <p style="margin-bottom:18px;">明天：<strong>AI 怎么在代码里做选择</strong> —— if/elif/else 条件判断</p>
+    <a href="day4.html" class="btn" style="display:inline-block;text-decoration:none;">→ Day 4</a>
+  </div>
+
+</div>
+
+<script>
+function setupCodeBlock(blockId, explanationId) {
+  const lines = document.querySelectorAll(`#${blockId} .code-line`);
+  const explanation = document.getElementById(explanationId);
+  lines.forEach(line => {
+    line.addEventListener('click', () => {
+      const wasActive = line.classList.contains('active');
+      lines.forEach(l => l.classList.remove('active'));
+      if (!wasActive) {
+        line.classList.add('active');
+        explanation.innerHTML = line.dataset.explain;
+        explanation.classList.add('show');
+      } else {
+        explanation.classList.remove('show');
+      }
+    });
+  });
+  setTimeout(() => { if (lines[1]) lines[1].click(); }, 400);
+}
+
+setupCodeBlock('code1', 'explanation1');
+setupCodeBlock('code2', 'explanation2');
+setupCodeBlock('code3', 'explanation3');
+
+function setupQuiz(quizId, checkId, fbId, correctChoice, okMsg, koMsg) {
+  const options = document.querySelectorAll(`#${quizId} .quiz-opt`);
+  const checkBtn = document.getElementById(checkId);
+  const feedback = document.getElementById(fbId);
+  let selected = null; let done = false;
+  options.forEach(opt => {
+    opt.addEventListener('click', () => {
+      if (done) return;
+      options.forEach(o => o.classList.remove('selected'));
+      opt.classList.add('selected');
+      selected = opt.dataset.choice;
+      checkBtn.disabled = false;
+    });
+  });
+  checkBtn.addEventListener('click', () => {
+    if (done) return;
+    done = true;
+    const isCorrect = selected === correctChoice;
+    options.forEach(o => {
+      o.classList.remove('correct', 'wrong');
+      if (o.dataset.choice === correctChoice) o.classList.add('correct');
+      if (o.dataset.choice === selected && selected !== correctChoice) o.classList.add('wrong');
+    });
+    feedback.classList.add('show');
+    feedback.className = isCorrect ? 'feedback show ok' : 'feedback show ko';
+    feedback.innerHTML = isCorrect ? okMsg : koMsg;
+    checkBtn.disabled = true;
+    options.forEach(o => o.style.pointerEvents = 'none');
+    checkAllDone();
+  });
+}
+
+setupQuiz('quiz1', 'check1', 'fb1', 'B',
+  '✅ 正确！加引号的是字符串，字符串的 + 是拼接，不是加法。所以 "5"+"3" = "53"。',
+  '❌ 注意："5" 和 "3" 都带引号，是字符串！字符串 + 字符串 = 拼在一起，不是数学加法。');
+setupQuiz('quiz2', 'check2', 'fb2', 'C',
+  '✅ 正确！17 ÷ 5 = 3 余 2。% 取的是余数 2。',
+  '❌ 再想想：17 ÷ 5 = 3 余 2。% 是取余数，答案是 2。');
+
+function checkAllDone() {
+  if (document.getElementById('fb1').classList.contains('ok') &&
+      document.getElementById('fb2').classList.contains('ok')) {
+    document.getElementById('allDone').style.display = 'block';
+    markDayComplete(3);
+  }
+}
+
+function markDayComplete(day) {
+  const progress = JSON.parse(localStorage.getItem('py21_progress') || '{}');
+  progress[`day${day}`] = { completed: true, date: new Date().toISOString() };
+  localStorage.setItem('py21_progress', JSON.stringify(progress));
+  renderProgress();
+}
+
+function renderProgress() {
+  const progress = JSON.parse(localStorage.getItem('py21_progress') || '{}');
+  const bar = document.getElementById('progressBar');
+  bar.innerHTML = '';
+  for (let i = 1; i <= 21; i++) {
+    const dot = document.createElement('div');
+    dot.className = 'progress-dot';
+    if (progress[`day${i}`]?.completed) dot.classList.add('done');
+    if (i === 3) dot.classList.add('current');
+    dot.title = `Day ${i}`;
+    bar.appendChild(dot);
+  }
+}
+
+renderProgress();
+</script>
+
+</body>
+</html>

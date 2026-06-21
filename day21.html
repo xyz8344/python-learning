@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI 写代码，你来读 — Day 21</title>
+<style>
+  :root { --bg:#1e1e2e; --surface:#282840; --surface2:#333355; --text:#e0e0e8; --text2:#a0a0b8; --accent:#7dcfff; --green:#7dcea0; --yellow:#f0c060; --red:#f08080; --code-bg:#1a1a2e; --border:#404060; }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{font-family:-apple-system,"Microsoft YaHei","PingFang SC",sans-serif;background:var(--bg);color:var(--text);line-height:1.7;min-height:100vh}
+  .container{max-width:720px;margin:0 auto;padding:24px 18px 60px}
+  .topbar{display:flex;align-items:center;justify-content:space-between;padding:12px 0 20px;border-bottom:1px solid var(--border);margin-bottom:8px}
+  .logo{font-size:1.2em;font-weight:700} .logo span{color:var(--accent)}
+  .day-badge{background:var(--green);color:#1e1e2e;padding:4px 12px;border-radius:20px;font-size:0.85em;font-weight:700}
+  .day-nav{display:flex;gap:8px;margin:16px 0 20px}
+  .day-nav a{text-decoration:none;color:var(--text2);font-size:0.85em;padding:4px 10px;border-radius:14px;background:var(--surface);border:1px solid var(--border);transition:all 0.15s}
+  .day-nav a:hover{border-color:var(--accent);color:var(--accent)} .day-nav a.active{background:var(--green);color:#1e1e2e;border-color:var(--green);font-weight:700}
+  .progress-wrap{display:flex;gap:4px;margin-bottom:24px}
+  .progress-dot{width:100%;height:4px;border-radius:2px;background:var(--border)} .progress-dot.done{background:var(--green)} .progress-dot.current{background:var(--green)}
+  h1{font-size:1.8em;margin-bottom:6px;text-align:center} .subtitle{color:var(--text2);font-size:1em;margin-bottom:24px;text-align:center}
+  .section{background:var(--surface);border-radius:10px;padding:20px;margin-bottom:18px;border:1px solid var(--border)}
+  .section h2{font-size:1.15em;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+  .concept-card{background:var(--surface2);border-radius:8px;padding:14px 16px;margin:10px 0;border-left:3px solid var(--accent)}
+  .hero{text-align:center;padding:30px 20px;background:linear-gradient(135deg,#1a3020,#1a2a30);border-radius:10px;margin-bottom:20px;border:2px solid var(--green)}
+  .hero .big{font-size:3em;margin-bottom:8px}
+  .hero h1{margin-bottom:4px}
+  .phase-title{font-weight:700;margin-bottom:8px;font-size:1em}
+  .phase-title.p1{color:var(--green)} .phase-title.p2{color:var(--yellow)} .phase-title.p3{color:var(--accent)}
+  .skill-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
+  .skill-item{padding:8px 12px;background:var(--surface2);border-radius:6px;font-size:0.85em}
+  .skill-item .day{color:var(--accent);font-weight:700}
+  .links{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+  .links a{text-decoration:none;color:var(--accent);padding:6px 12px;background:var(--surface2);border-radius:16px;font-size:0.85em;border:1px solid var(--border);transition:all 0.15s}
+  .links a:hover{background:var(--accent);color:#1e1e2e;border-color:var(--accent)}
+  .cta{text-align:center;padding:30px 20px;background:var(--surface);border-radius:10px;border:2px solid var(--accent)}
+  .cta h2{margin-bottom:8px;justify-content:center}
+  @media(max-width:480px){.container{padding:12px 10px 40px}.skill-grid{grid-template-columns:1fr}.hero .big{font-size:2em}}
+</style>
+<script>
+if (window.parent !== window) {
+  document.addEventListener('DOMContentLoaded', function() {
+    var els = document.querySelectorAll('.topbar, .day-nav, .progress-wrap');
+    els.forEach(function(el) { el.style.display = 'none'; });
+    // 调整padding
+    var c = document.querySelector('.container');
+    if (c) c.style.paddingTop = '0';
+  });
+  // 立即执行（在DOM可能已加载的情况下）
+  (function() {
+    var els = document.querySelectorAll('.topbar, .day-nav, .progress-wrap');
+    els.forEach(function(el) { el.style.display = 'none'; });
+    var c = document.querySelector('.container');
+    if (c) c.style.paddingTop = '0';
+  })();
+}
+</script>
+</head>
+<body>
+<div class="container">
+  <div class="topbar"><div class="logo">🐍 <span>AI 写代码</span>，你来读</div><div class="day-badge">Day 21 / 21 🏆</div></div>
+  <div class="day-nav"><a href="day20.html">← Day 20</a><a href="day1.html">1</a><a href="day7.html">7</a><a href="day14.html">14</a><a href="day20.html">20</a><a href="day21.html" class="active">21</a></div>
+  <div class="progress-wrap" id="progressBar"></div>
+
+  <div class="hero">
+    <div class="big">🏆</div>
+    <h1>恭喜！21 天，你能读懂 AI 代码了</h1>
+    <p style="color:var(--text2);">从"一个字都看不懂"到"能找到 3 个 Bug"——你做到了。</p>
+  </div>
+
+  <div class="section">
+    <h2><span class="icon">📊</span> 21 天回顾</h2>
+    <div class="phase-title p1">🟢 第一阶段：代码识字（Day 1-7）</div>
+    <div class="skill-grid">
+      <div class="skill-item"><span class="day">Day 1</span> print、变量、f-string</div>
+      <div class="skill-item"><span class="day">Day 2</span> = vs ==、四种类型</div>
+      <div class="skill-item"><span class="day">Day 3</span> 字符串/数字运算、类型转换</div>
+      <div class="skill-item"><span class="day">Day 4</span> if/elif/else、缩进</div>
+      <div class="skill-item"><span class="day">Day 5</span> for 循环、range、break</div>
+      <div class="skill-item"><span class="day">Day 6</span> 列表 vs 字典、.get()</div>
+      <div class="skill-item" style="grid-column:1/-1"><span class="day">Day 7</span> 🏆 综合实战：17 行业务代码全读懂</div>
+    </div>
+
+    <div class="phase-title p2" style="margin-top:16px;">🟡 第二阶段：排错思维（Day 8-14）</div>
+    <div class="skill-grid">
+      <div class="skill-item"><span class="day">Day 8</span> 报错三步读懂法</div>
+      <div class="skill-item"><span class="day">Day 9</span> NameError 变量没定义</div>
+      <div class="skill-item"><span class="day">Day 10</span> TypeError 类型不匹配</div>
+      <div class="skill-item"><span class="day">Day 11</span> IndentationError 缩进</div>
+      <div class="skill-item"><span class="day">Day 12</span> IndexError 索引越界</div>
+      <div class="skill-item"><span class="day">Day 13</span> KeyError + .get() 保底</div>
+      <div class="skill-item" style="grid-column:1/-1"><span class="day">Day 14</span> 🏆 综合挑战：一次找 3 个 Bug</div>
+    </div>
+
+    <div class="phase-title p3" style="margin-top:16px;">🔵 第三阶段：掌控代码（Day 15-21）</div>
+    <div class="skill-grid">
+      <div class="skill-item"><span class="day">Day 15</span> 函数 = 参数旋钮</div>
+      <div class="skill-item"><span class="day">Day 16</span> import = 工具箱</div>
+      <div class="skill-item"><span class="day">Day 17</span> open/read/write 文件操作</div>
+      <div class="skill-item"><span class="day">Day 18</span> pandas 数据分析三板斧</div>
+      <div class="skill-item"><span class="day">Day 19</span> Flask 网页接口代码</div>
+      <div class="skill-item"><span class="day">Day 20</span> AI 提示词技巧</div>
+      <div class="skill-item" style="grid-column:1/-1"><span class="day">Day 21</span> 🏆 毕业总结 · 今天</div>
+    </div>
+  </div>
+
+  <div class="section">
+    <h2><span class="icon">🔄</span> 随时回来复习</h2>
+    <p style="color:var(--text2);margin-bottom:8px;">所有页面都在你的电脑上，进度自动保存。点击跳转任意一天：</p>
+    <div class="links">
+      <a href="day1.html">Day 1</a><a href="day2.html">Day 2</a><a href="day3.html">Day 3</a>
+      <a href="day4.html">Day 4</a><a href="day5.html">Day 5</a><a href="day6.html">Day 6</a>
+      <a href="day7.html">Day 7</a><a href="day8.html">Day 8</a><a href="day9.html">Day 9</a>
+      <a href="day10.html">Day 10</a><a href="day11.html">Day 11</a><a href="day12.html">Day 12</a>
+      <a href="day13.html">Day 13</a><a href="day14.html">Day 14</a><a href="day15.html">Day 15</a>
+      <a href="day16.html">Day 16</a><a href="day17.html">Day 17</a><a href="day18.html">Day 18</a>
+      <a href="day19.html">Day 19</a><a href="day20.html">Day 20</a><a href="day21.html">Day 21</a>
+    </div>
+  </div>
+
+  <div class="section">
+    <h2><span class="icon">🛣️</span> 接下来怎么走？</h2>
+    <div class="concept-card" style="border-left-color:var(--green);"><div class="label" style="color:var(--green)">立即能做的事</div>下次让 AI 写代码时，用 Day 20 的提示词模板。遇到报错，用 Day 8 的方法把报错贴回给 AI。</div>
+    <div class="concept-card" style="border-left-color:var(--accent);"><div class="label" style="color:var(--accent)">想继续深入</div>去 <code>C:\tmp\python_learning\</code>，里面还有 8 周的 Python 学习代码（week1_day1.py ~ week2_day5.py），每个都有详细注释。</div>
+    <div class="concept-card" style="border-left-color:var(--yellow);"><div class="label" style="color:var(--yellow)">想帮忙改进</div>这些 HTML 页面都是纯文本，随便改。想要新功能告诉我，比如"加个代码运行器"或"加上语音朗读"。</div>
+  </div>
+
+  <div class="cta">
+    <h2><span class="icon">🎉</span> 你不是"不会编程的人"了</h2>
+    <p style="margin-bottom:12px;">21 天前，你可能一行代码都看不懂。<br>21 天后，你能<strong>读代码、找 Bug、改参数、用 AI 辅助写代码</strong>。</p>
+    <p style="color:var(--text2);">这就是从"AI 使用者"到"AI 掌控者"的跨越。</p>
+  </div>
+
+</div>
+
+<script>
+function mk(d){const p=JSON.parse(localStorage.getItem('py21_progress')||'{}');p[`day${d}`]={completed:true,date:new Date().toISOString()};localStorage.setItem('py21_progress',JSON.stringify(p));rr()}
+function rr(){const p=JSON.parse(localStorage.getItem('py21_progress')||'{}'),b=document.getElementById('progressBar');b.innerHTML='';for(let i=1;i<=21;i++){const d=document.createElement('div');d.className='progress-dot';if(p[`day${i}`]?.completed)d.classList.add('done');if(i===21)d.classList.add('current');d.title=`Day ${i}`;b.appendChild(d)}}
+rr();
+mk(21);
+</script>
+</body>
+</html>

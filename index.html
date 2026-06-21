@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🐍 AI 写代码，你来读 — 21天Python学习</title>
+<style>
+  :root { --bg:#1e1e2e; --surface:#282840; --text:#e0e0e8; --text2:#a0a0b8; --accent:#7dcfff; --green:#7dcea0; --yellow:#f0c060; --red:#f08080; --border:#404060; }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:-apple-system,"Microsoft YaHei","PingFang SC",sans-serif; background:var(--bg); color:var(--text); line-height:1.7; min-height:100vh; }
+
+  .app { max-width:780px; margin:0 auto; padding:12px 10px 0; }
+
+  /* === 顶部栏 === */
+  .topbar { display:flex; align-items:center; justify-content:space-between; padding:8px 6px 12px; border-bottom:1px solid var(--border); margin-bottom:6px; position:sticky; top:0; background:var(--bg); z-index:10; }
+  .logo { font-size:1.1em; font-weight:700; } .logo span { color:var(--accent); }
+  .reset-btn { background:transparent; border:1px solid var(--border); color:var(--text2); padding:3px 10px; border-radius:12px; cursor:pointer; font-size:0.75em; transition:all 0.15s; font-family:inherit; }
+  .reset-btn:hover { border-color:var(--red); color:var(--red); }
+
+  /* === 进度条 === */
+  .progress-wrap { display:flex; gap:3px; margin-bottom:10px; padding:0 6px; }
+  .progress-dot { width:100%; height:4px; border-radius:2px; background:var(--border); transition:all 0.3s; cursor:pointer; }
+  .progress-dot.done { background:var(--green); }
+  .progress-dot.current { box-shadow: 0 0 8px var(--accent); transform:scaleY(1.6); }
+
+  /* === Tab导航 === */
+  .tab-nav { display:flex; gap:3px; margin-bottom:8px; overflow-x:auto; padding:0 6px 6px; -webkit-overflow-scrolling:touch; scrollbar-width:thin; }
+  .tab-nav::-webkit-scrollbar { height:3px; }
+  .tab-nav::-webkit-scrollbar-thumb { background:var(--border); border-radius:2px; }
+  .tab-btn { flex-shrink:0; padding:4px 9px; border-radius:14px; border:1px solid var(--border); background:var(--surface); color:var(--text2); cursor:pointer; font-size:0.76em; transition:all 0.15s; font-family:inherit; white-space:nowrap; }
+  .tab-btn:hover { border-color:var(--accent); color:var(--accent); }
+  .tab-btn.active { color:#1e1e2e; border-color:var(--accent); font-weight:700; }
+  .tab-btn.phase-green.active { background:var(--green); border-color:var(--green); }
+  .tab-btn.phase-yellow.active { background:var(--yellow); border-color:var(--yellow); }
+  .tab-btn.phase-blue.active { background:var(--accent); border-color:var(--accent); }
+  .tab-divider { flex-shrink:0; width:1px; background:var(--border); margin:2px 5px; align-self:stretch; }
+
+  /* === iframe容器 === */
+  .frame-container { position:relative; width:100%; }
+  .day-frame { width:100%; height:100vh; border:none; background:var(--bg); }
+  .kbd-hint { text-align:center; color:var(--text2); font-size:0.72em; padding:8px; opacity:0.4; }
+
+  @media(max-width:480px) {
+    .app { padding:8px 4px 0; }
+    .tab-btn { padding:3px 6px; font-size:0.68em; }
+    .logo { font-size:1em; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <div class="logo">🐍 <span>AI 写代码</span>，你来读</div>
+    <button class="reset-btn" onclick="resetProgress()" title="重置所有学习进度">🔄 重置</button>
+  </div>
+  <div class="progress-wrap" id="progressBar"></div>
+  <div class="tab-nav" id="tabNav"><button class="tab-btn phase-green active" data-day="1" id="tabBtn1">D1</button><button class="tab-btn phase-green " data-day="2" id="tabBtn2">D2</button><button class="tab-btn phase-green " data-day="3" id="tabBtn3">D3</button><button class="tab-btn phase-green " data-day="4" id="tabBtn4">D4</button><button class="tab-btn phase-green " data-day="5" id="tabBtn5">D5</button><button class="tab-btn phase-green " data-day="6" id="tabBtn6">D6</button><button class="tab-btn phase-green " data-day="7" id="tabBtn7">D7</button><span class="tab-divider"></span><button class="tab-btn phase-yellow " data-day="8" id="tabBtn8">D8</button><button class="tab-btn phase-yellow " data-day="9" id="tabBtn9">D9</button><button class="tab-btn phase-yellow " data-day="10" id="tabBtn10">D10</button><button class="tab-btn phase-yellow " data-day="11" id="tabBtn11">D11</button><button class="tab-btn phase-yellow " data-day="12" id="tabBtn12">D12</button><button class="tab-btn phase-yellow " data-day="13" id="tabBtn13">D13</button><button class="tab-btn phase-yellow " data-day="14" id="tabBtn14">D14</button><span class="tab-divider"></span><button class="tab-btn phase-blue " data-day="15" id="tabBtn15">D15</button><button class="tab-btn phase-blue " data-day="16" id="tabBtn16">D16</button><button class="tab-btn phase-blue " data-day="17" id="tabBtn17">D17</button><button class="tab-btn phase-blue " data-day="18" id="tabBtn18">D18</button><button class="tab-btn phase-blue " data-day="19" id="tabBtn19">D19</button><button class="tab-btn phase-blue " data-day="20" id="tabBtn20">D20</button><button class="tab-btn phase-blue " data-day="21" id="tabBtn21">D21</button></div>
+  <div class="frame-container">
+    <iframe class="day-frame" id="frame1" src="day1.html" style="" frameborder="0"></iframe><iframe class="day-frame" id="frame2" src="day2.html" style="display:none" frameborder="0"></iframe><iframe class="day-frame" id="frame3" src="day3.html" style="display:none" frameborder="0"></iframe><iframe class="day-frame" id="frame4" src="day4.html" style="display:none" frameborder="0"></iframe><iframe class="day-frame" id="frame5" src="day5.html" style="display:none" frameborder="0"></iframe><iframe class="day-frame" id="frame6" src="day6.html" style="display:none" frameborder="0"></iframe><iframe class="day-frame" id="frame7" src="day7.html" style="display:none" frameborder="0"></iframe><iframe class="day-frame" id="frame8" src="day8.html" style="display:none" frameborder="0"></iframe><iframe class="day-frame" id="frame9" src="day9.html" style="display:none" frameborder="0"></iframe><iframe class="day-frame" id="frame10" src="day10.html" style="display:none" frameborder="0"></iframe><iframe class="day-frame" id="frame11" src="day11.html" style="display:none" frameborder="0"></iframe><iframe class="day-frame" id="frame12" src="day12.html" style="display:none" frameborder="0"></iframe><iframe class="day-frame" id="frame13" src="day13.html" style="display:none" frameborder="0"></iframe><iframe class="day-frame" id="frame14" src="day14.html" style="display:none" frameborder="0"></iframe><iframe class="day-frame" id="frame15" src="day15.html" style="display:none" frameborder="0"></iframe><iframe class="day-frame" id="frame16" src="day16.html" style="display:none" frameborder="0"></iframe><iframe class="day-frame" id="frame17" src="day17.html" style="display:none" frameborder="0"></iframe><iframe class="day-frame" id="frame18" src="day18.html" style="display:none" frameborder="0"></iframe><iframe class="day-frame" id="frame19" src="day19.html" style="display:none" frameborder="0"></iframe><iframe class="day-frame" id="frame20" src="day20.html" style="display:none" frameborder="0"></iframe><iframe class="day-frame" id="frame21" src="day21.html" style="display:none" frameborder="0"></iframe>
+  </div>
+  <p class="kbd-hint">💡 ← → 方向键切换天数 | 进度自动跨页面同步</p>
+</div>
+
+<script>
+var currentDay = 1;
+
+function switchDay(n) {
+  if (n < 1 || n > 21) return;
+
+  document.getElementById('frame' + currentDay).style.display = 'none';
+  document.getElementById('tabBtn' + currentDay).classList.remove('active');
+
+  currentDay = n;
+  var frame = document.getElementById('frame' + n);
+  frame.style.display = '';
+  document.getElementById('tabBtn' + n).classList.add('active');
+
+  var btn = document.getElementById('tabBtn' + n);
+  if (btn) btn.scrollIntoView({ behavior:'smooth', block:'nearest', inline:'center' });
+
+  // 向iframe注入CSS（尝试立即注入 + onload保底）
+  injectFrameCSS(frame);
+
+  localStorage.setItem('py21_current_day', n);
+  renderProgress();
+}
+
+function injectFrameCSS(frame) {
+  function doInject() {
+    try {
+      var doc = frame.contentDocument;
+      if (!doc || doc.readyState !== 'complete') return;
+      if (doc.getElementById('_no_nav_css')) return;
+      var style = doc.createElement('style');
+      style.id = '_no_nav_css';
+      style.textContent = '.topbar, .day-nav, .progress-wrap { display:none !important; } .container { padding-top:0 !important; }';
+      doc.head.appendChild(style);
+    } catch(e) {}
+  }
+  // 立即尝试（如果已加载完成）
+  doInject();
+  // 未加载完成时等load事件
+  if (!frame.contentDocument || frame.contentDocument.readyState !== 'complete') {
+    frame.addEventListener('load', doInject);
+  }
+}
+
+function renderProgress() {
+  var p = JSON.parse(localStorage.getItem('py21_progress') || '{}');
+  var bar = document.getElementById('progressBar');
+  bar.innerHTML = '';
+  for (var i = 1; i <= 21; i++) {
+    var dot = document.createElement('div');
+    dot.className = 'progress-dot';
+    if (p['day' + i] && p['day' + i].completed) dot.classList.add('done');
+    if (i === currentDay) dot.classList.add('current');
+    dot.title = 'Day ' + i + (p['day' + i] && p['day' + i].completed ? ' ✅' : '');
+    dot.style.cursor = 'pointer';
+    dot.addEventListener('click', (function(d) { return function() { switchDay(d); }; })(i));
+    bar.appendChild(dot);
+  }
+}
+
+function resetProgress() {
+  if (confirm('确定要重置所有学习进度吗？此操作不可撤销！')) {
+    localStorage.removeItem('py21_progress');
+    localStorage.removeItem('py21_current_day');
+    renderProgress();
+    switchDay(1);
+  }
+}
+
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'ArrowLeft') { e.preventDefault(); switchDay(currentDay - 1); }
+  if (e.key === 'ArrowRight') { e.preventDefault(); switchDay(currentDay + 1); }
+});
+
+document.querySelectorAll('.tab-btn').forEach(function(btn) {
+  btn.addEventListener('click', function() { switchDay(parseInt(this.dataset.day)); });
+});
+
+// 定期检查进度（iframe内的进度变化也能被检测到）
+setInterval(function() { renderProgress(); }, 2000);
+
+(function init() {
+  // 给所有iframe注入CSS
+  var frames = document.querySelectorAll('.day-frame');
+  frames.forEach(function(f) { injectFrameCSS(f); });
+
+  var saved = parseInt(localStorage.getItem('py21_current_day'));
+  renderProgress();
+  switchDay(saved || 1);
+})();
+</script>
+</body>
+</html>

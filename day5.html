@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI 写代码，你来读 — Day 5</title>
+<style>
+  :root { --bg:#1e1e2e; --surface:#282840; --surface2:#333355; --text:#e0e0e8; --text2:#a0a0b8; --accent:#7dcfff; --green:#7dcea0; --yellow:#f0c060; --red:#f08080; --code-bg:#1a1a2e; --border:#404060; --radius:10px; }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:-apple-system,"Microsoft YaHei","PingFang SC",sans-serif; background:var(--bg); color:var(--text); line-height:1.7; min-height:100vh; }
+  .container { max-width:720px; margin:0 auto; padding:24px 18px 60px; }
+  .topbar { display:flex; align-items:center; justify-content:space-between; padding:12px 0 20px; border-bottom:1px solid var(--border); margin-bottom:8px; }
+  .logo { font-size:1.2em; font-weight:700; } .logo span { color:var(--accent); }
+  .day-badge { background:var(--accent); color:#1e1e2e; padding:4px 12px; border-radius:20px; font-size:0.85em; font-weight:700; }
+  .day-nav { display:flex; gap:8px; margin:16px 0 20px; }
+  .day-nav a { text-decoration:none; color:var(--text2); font-size:0.85em; padding:4px 10px; border-radius:14px; background:var(--surface); border:1px solid var(--border); transition:all 0.15s; }
+  .day-nav a:hover { border-color:var(--accent); color:var(--accent); }
+  .day-nav a.active { background:var(--accent); color:#1e1e2e; border-color:var(--accent); font-weight:700; }
+  .progress-wrap { display:flex; gap:4px; margin-bottom:24px; }
+  .progress-dot { width:100%; height:4px; border-radius:2px; background:var(--border); }
+  .progress-dot.done { background:var(--green); } .progress-dot.current { background:var(--accent); }
+  h1 { font-size:1.6em; margin-bottom:6px; } .subtitle { color:var(--text2); font-size:0.95em; margin-bottom:24px; }
+  .section { background:var(--surface); border-radius:var(--radius); padding:20px; margin-bottom:18px; border:1px solid var(--border); }
+  .section h2 { font-size:1.15em; margin-bottom:12px; display:flex; align-items:center; gap:8px; }
+  .section h2 .icon { font-size:1.3em; }
+  .concept-card { background:var(--surface2); border-radius:8px; padding:14px 16px; margin:10px 0; border-left:3px solid var(--accent); }
+  .concept-card .label { font-size:0.8em; color:var(--accent); text-transform:uppercase; letter-spacing:1px; margin-bottom:4px; }
+  .analogy { background:linear-gradient(135deg,#2a2a40,#303050); border-radius:8px; padding:14px 16px; margin:12px 0; display:flex; align-items:center; gap:12px; }
+  .analogy .emoji { font-size:2em; flex-shrink:0; }
+  .warn-box { background:#302820; border-left:3px solid var(--yellow); border-radius:6px; padding:10px 14px; margin:10px 0; font-size:0.9em; }
+  .code-block { background:var(--code-bg); border-radius:8px; margin:10px 0; font-family:"Cascadia Code","Fira Code","JetBrains Mono","Consolas",monospace; font-size:0.9em; border:1px solid var(--border); overflow:hidden; }
+  .code-bar { display:flex; align-items:center; gap:6px; padding:10px 14px; background:#222236; border-bottom:1px solid var(--border); }
+  .code-dot { width:10px; height:10px; border-radius:50%; } .code-dot.r{background:#ff5f57;} .code-dot.y{background:#febc2e;} .code-dot.g{background:#28c840;}
+  .code-bar .file { margin-left:10px; color:#777; font-size:0.8em; }
+  .code-line { padding:7px 16px; cursor:pointer; transition:background 0.15s; border-left:3px solid transparent; line-height:1.7; display:flex; align-items:baseline; }
+  .code-line:hover { background:#2a2a40; border-left-color:var(--accent); }
+  .code-line.active { background:#2a2a40; border-left-color:var(--yellow); }
+  .code-line .ln { flex-shrink:0; width:24px; color:#555; font-size:0.85em; user-select:none; margin-right:16px; text-align:right; }
+  .code-line .code-text { flex:1; white-space:pre-wrap; }
+  .code-line .comment{color:#6a9955;} .code-line .keyword{color:#569cd6;} .code-line .string{color:#ce9178;} .code-line .number{color:#b5cea8;} .code-line .func{color:#dcdcaa;} .code-line .highlight{color:var(--yellow);} .code-line .flow{color:#c586c0;} .code-line .builtin{color:#4ec9b0;}
+  .line-explanation { display:none; background:var(--surface2); margin:4px 16px 10px; padding:10px 14px; border-radius:6px; font-family:-apple-system,"Microsoft YaHei",sans-serif; font-size:0.88em; color:var(--text2); border-left:2px solid var(--accent); line-height:1.7; animation:fadeIn 0.2s; }
+  .line-explanation.show { display:block; } @keyframes fadeIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}
+  .output-preview { background:#0a0a14; border-radius:6px; padding:10px 14px; font-family:"Cascadia Code","Consolas",monospace; font-size:0.88em; color:var(--green); margin-top:6px; }
+  .quiz-q { font-size:1em; margin-bottom:12px; font-weight:600; }
+  .quiz-code { background:var(--code-bg); border-radius:6px; padding:8px 14px; font-family:"Cascadia Code","Consolas",monospace; font-size:0.9em; margin:8px 0; border:1px solid var(--border); }
+  .quiz-options { display:flex; flex-direction:column; gap:8px; margin:12px 0; }
+  .quiz-opt { background:var(--code-bg); border:2px solid var(--border); border-radius:8px; padding:10px 14px; cursor:pointer; transition:all 0.15s; display:flex; align-items:center; gap:10px; }
+  .quiz-opt:hover { border-color:var(--accent); background:#2a2a40; } .quiz-opt.selected { border-color:var(--accent); background:#2a2a40; }
+  .quiz-opt.correct { border-color:var(--green); background:#1a3020; } .quiz-opt.wrong { border-color:var(--red); background:#301a1a; }
+  .quiz-opt .letter { width:28px; height:28px; border-radius:50%; background:var(--surface2); display:flex; align-items:center; justify-content:center; font-weight:700; font-size:0.85em; flex-shrink:0; }
+  .btn { background:var(--accent); color:#1e1e2e; border:none; padding:10px 22px; border-radius:8px; font-size:0.95em; font-weight:700; cursor:pointer; transition:opacity 0.15s; } .btn:hover{opacity:0.85} .btn:disabled{opacity:0.4;cursor:not-allowed}
+  .feedback { padding:10px 14px; border-radius:8px; margin-top:10px; display:none; font-weight:600; } .feedback.show{display:block} .feedback.ok{background:#1a3020;color:var(--green)} .feedback.ko{background:#301a1a;color:var(--red)}
+  @media(max-width:480px){.container{padding:12px 10px 40px}h1{font-size:1.35em}.section{padding:14px}.analogy{flex-direction:column;text-align:center}}
+</style>
+<script>
+if (window.parent !== window) {
+  document.addEventListener('DOMContentLoaded', function() {
+    var els = document.querySelectorAll('.topbar, .day-nav, .progress-wrap');
+    els.forEach(function(el) { el.style.display = 'none'; });
+    // 调整padding
+    var c = document.querySelector('.container');
+    if (c) c.style.paddingTop = '0';
+  });
+  // 立即执行（在DOM可能已加载的情况下）
+  (function() {
+    var els = document.querySelectorAll('.topbar, .day-nav, .progress-wrap');
+    els.forEach(function(el) { el.style.display = 'none'; });
+    var c = document.querySelector('.container');
+    if (c) c.style.paddingTop = '0';
+  })();
+}
+</script>
+</head>
+<body>
+<div class="container">
+  <div class="topbar"><div class="logo">🐍 <span>AI 写代码</span>，你来读</div><div class="day-badge">Day 5 / 21</div></div>
+  <div class="day-nav">
+    <a href="day4.html">← Day 4</a>
+    <a href="day1.html">1</a><a href="day2.html">2</a><a href="day3.html">3</a><a href="day4.html">4</a>
+    <a href="day5.html" class="active">5</a>
+    <a href="day6.html" style="opacity:0.4">6</a><span style="color:var(--border)">···</span><a href="day21.html" style="opacity:0.4">21</a>
+  </div>
+  <div class="progress-wrap" id="progressBar"></div>
+
+  <h1>重复的事，一行就能搞定</h1>
+  <p class="subtitle">for 循环 —— AI 代码里出现频率最高的结构，没有之一。</p>
+
+  <div class="section">
+    <h2><span class="icon">🔄</span> 循环是什么？</h2>
+    <div class="analogy"><div class="emoji">📋</div><div><strong>就像老师点名：</strong><br>名单上每个同学，"张三→站起来→坐下"，"李四→站起来→坐下"……<br>对列表里的<strong>每个元素</strong>，做<strong>同样的事</strong>。<br><br>Python：<code>for 变量 in 列表: ...</code></div></div>
+  </div>
+
+  <div class="section">
+    <h2><span class="icon">👆</span> for 循环的结构</h2>
+    <p style="color:var(--text2);margin-bottom:8px;">点击每行理解：</p>
+    <div class="code-block" id="code1">
+      <div class="code-bar"><span class="code-dot r"></span><span class="code-dot y"></span><span class="code-dot g"></span><span class="file">for_demo.py</span></div>
+      <div class="code-line" data-explain="<strong>列表</strong>——用方括号 <code>[]</code> 包起来，逗号分隔。<br>这里 names 是一个装了 3 个字符串的列表。">
+        <span class="ln">1</span><span class="code-text">names <span class="keyword">=</span> [<span class="string">"张三"</span>, <span class="string">"李四"</span>, <span class="string">"王五"</span>]</span>
+      </div>
+      <div class="code-line" data-explain="<code>for</code>...<code>in</code>...<code>:</code> —— 三个关键词拼成循环。<br><code>name</code> 是临时变量，<strong>每次循环它等于列表里的一个元素</strong>。<br>第一轮 name = "张三"，第二轮 name = "李四"，第三轮 name = "王五"。<br>冒号后面缩进的内容就是每一轮要做的事。">
+        <span class="ln">2</span><span class="code-text"><span class="flow">for</span> name <span class="flow">in</span> names:</span>
+      </div>
+      <div class="code-line" data-explain="<strong>缩进里的代码会重复执行</strong>。<br>这句话会执行 3 次（因为列表有 3 个元素）。<br><br>第一轮输出：你好，张三<br>第二轮输出：你好，李四<br>第三轮输出：你好，王五">
+        <span class="ln">3</span><span class="code-text">    <span class="func">print</span>(<span class="string">f"你好，{name}"</span>)</span>
+      </div>
+      <div class="code-line" data-explain="没缩进 → 不属于循环。<br>只有在循环<strong>全部结束</strong>后才执行一次。">
+        <span class="ln">4</span><span class="code-text"><span class="func">print</span>(<span class="string">"点名完毕"</span>)</span>
+      </div>
+    </div>
+    <div class="line-explanation" id="explanation1"></div>
+    <div class="output-preview">▶ 运行结果：<br>你好，张三<br>你好，李四<br>你好，王五<br>点名完毕</div>
+  </div>
+
+  <div class="section">
+    <h2><span class="icon">🔢</span> range()：循环指定次数</h2>
+    <div class="code-block" id="code2">
+      <div class="code-bar"><span class="code-dot r"></span><span class="code-dot y"></span><span class="code-dot g"></span><span class="file">range_demo.py</span></div>
+      <div class="code-line" data-explain="<code>range(5)</code> 生成 0,1,2,3,4 这 5 个数。<br>注意：<strong>从 0 开始，不包含 5</strong>（到 4 为止）。<br>所以循环执行 5 次。">
+        <span class="ln">1</span><span class="code-text"><span class="flow">for</span> i <span class="flow">in</span> <span class="builtin">range</span>(<span class="number">5</span>):</span>
+      </div>
+      <div class="code-line" data-explain="输出：0, 1, 2, 3, 4<br><code>i</code> 是惯例变量名（index），你也可以叫别的。">
+        <span class="ln">2</span><span class="code-text">    <span class="func">print</span>(<span class="string">f"第{i}次"</span>)</span>
+      </div>
+    </div>
+    <div class="line-explanation" id="explanation2"></div>
+    <div class="output-preview">▶ 第0次 第1次 第2次 第3次 第4次</div>
+
+    <div class="concept-card" style="margin-top:12px;">
+      <div class="label">range 三种用法</div>
+      <code>range(5)</code> → 0,1,2,3,4（从0开始，共5个）<br>
+      <code>range(2, 5)</code> → 2,3,4（从2开始，到5之前停止）<br>
+      <code>range(0, 10, 2)</code> → 0,2,4,6,8（步长2）
+    </div>
+  </div>
+
+  <div class="section">
+    <h2><span class="icon">🛑</span> break 和 continue</h2>
+    <div class="code-block" id="code3">
+      <div class="code-bar"><span class="code-dot r"></span><span class="code-dot y"></span><span class="code-dot g"></span><span class="file">break_continue.py</span></div>
+      <div class="code-line" data-explain="<code>break</code> = <strong>立刻退出整个循环</strong>，不再继续。<br>找到 5 就停——即使后面还有 8 和 10。">
+        <span class="ln">1</span><span class="code-text"><span class="flow">for</span> x <span class="flow">in</span> [<span class="number">1</span>,<span class="number">3</span>,<span class="number">5</span>,<span class="number">8</span>,<span class="number">10</span>]:</span>
+      </div>
+      <div class="code-line" data-explain="如果 x 等于 5，就 break（退出）。<br>输出：1 → 3 → 5 →（退出）<br>8 和 10 不会输出。">
+        <span class="ln">2</span><span class="code-text">    <span class="flow">if</span> x <span class="keyword">==</span> <span class="number">5</span>:</span>
+      </div>
+      <div class="code-line" data-explain="">
+        <span class="ln">3</span><span class="code-text">        <span class="flow">break</span></span>
+      </div>
+      <div class="code-line" data-explain="<code>continue</code> = <strong>跳过本轮，继续下一轮</strong>。<br>如果是偶数就跳过去，只处理奇数。<br>输出奇数：1 → 3 → 5。">
+        <span class="ln">4</span><span class="code-text">    <span class="func">print</span>(x)</span>
+      </div>
+    </div>
+    <div class="line-explanation" id="explanation3"></div>
+    <div class="output-preview">▶ 1  3  5</div>
+  </div>
+
+  <div class="section" id="quizSection">
+    <h2><span class="icon">✏️</span> 今日测验（2 题）</h2>
+    <p class="quiz-q">第①题：下面代码输出什么？</p>
+    <div class="quiz-code">for i in range(3):<br>    print(i)</div>
+    <div class="quiz-options" id="quiz1">
+      <div class="quiz-opt" data-choice="A"><span class="letter">A</span> 1 2 3</div>
+      <div class="quiz-opt" data-choice="B"><span class="letter">B</span> 0 1 2</div>
+      <div class="quiz-opt" data-choice="C"><span class="letter">C</span> 0 1 2 3</div>
+    </div>
+    <button class="btn" id="check1" disabled>检查答案</button><div class="feedback" id="fb1"></div>
+
+    <p class="quiz-q" style="margin-top:18px;">第②题：下面代码输出什么？</p>
+    <div class="quiz-code">for x in [10, 20, 30]:<br>    if x == 20:<br>        continue<br>    print(x)</div>
+    <div class="quiz-options" id="quiz2">
+      <div class="quiz-opt" data-choice="A"><span class="letter">A</span> 10</div>
+      <div class="quiz-opt" data-choice="B"><span class="letter">B</span> 10 20 30</div>
+      <div class="quiz-opt" data-choice="C"><span class="letter">C</span> 10 30</div>
+    </div>
+    <button class="btn" id="check2" disabled>检查答案</button><div class="feedback" id="fb2"></div>
+    <div id="allDone" style="display:none;margin-top:16px;padding:12px;background:#1a3020;border-radius:8px;color:var(--green);font-weight:700;">🎉 两道都答对了！Day 5 完成。</div>
+  </div>
+
+  <div class="section" style="text-align:center;padding:28px;">
+    <p style="color:var(--text2);margin-bottom:12px;">✅ Day 5 完成</p>
+    <p style="margin-bottom:18px;">明天：<strong>数据多了怎么存？列表 vs 字典</strong></p>
+    <a href="day6.html" class="btn" style="display:inline-block;text-decoration:none;">→ Day 6</a>
+  </div>
+</div>
+
+<script>
+function setupCode(blk,exp,n){const lines=document.querySelectorAll(`#${blk} .code-line`),expl=document.getElementById(exp);lines.forEach(l=>{l.addEventListener('click',()=>{const was=l.classList.contains('active');lines.forEach(x=>x.classList.remove('active'));if(!was){l.classList.add('active');expl.innerHTML=l.dataset.explain;expl.classList.add('show')}else expl.classList.remove('show')})});setTimeout(()=>{if(lines[n||1])lines[n||1].click()},400)}
+setupCode('code1','explanation1',1);setupCode('code2','explanation2',0);setupCode('code3','explanation3',0);
+function setupQ(id,bid,fid,cor,ok,ko){const opts=document.querySelectorAll(`#${id} .quiz-opt`),btn=document.getElementById(bid),fb=document.getElementById(fid);let sel=null,done=false;opts.forEach(o=>{o.addEventListener('click',()=>{if(done)return;opts.forEach(x=>x.classList.remove('selected'));o.classList.add('selected');sel=o.dataset.choice;btn.disabled=false})});btn.addEventListener('click',()=>{if(done)return;done=true;opts.forEach(o=>{o.classList.remove('correct','wrong');if(o.dataset.choice===cor)o.classList.add('correct');if(o.dataset.choice===sel&&sel!==cor)o.classList.add('wrong')});fb.classList.add('show');fb.className=sel===cor?'feedback show ok':'feedback show ko';fb.innerHTML=sel===cor?ok:ko;btn.disabled=true;opts.forEach(o=>o.style.pointerEvents='none');checkAll()})}
+setupQ('quiz1','check1','fb1','B','✅ 正确！range(3) 从 0 开始，输出 0, 1, 2。记住：不含 3。','❌ range(3) 从 0 开始到 2，不含 3。所以是 0 1 2。');
+setupQ('quiz2','check2','fb2','C','✅ 正确！x=20 时 continue 跳过了 print，所以只输出 10 和 30。','❌ 当 x=20 时 continue 跳过了 print(x)，所以 20 没输出。输出 10 和 30。');
+function checkAll(){if(document.getElementById('fb1').classList.contains('ok')&&document.getElementById('fb2').classList.contains('ok')){document.getElementById('allDone').style.display='block';mark(5)}}
+function mark(d){const p=JSON.parse(localStorage.getItem('py21_progress')||'{}');p[`day${d}`]={completed:true,date:new Date().toISOString()};localStorage.setItem('py21_progress',JSON.stringify(p));render()}
+function render(){const p=JSON.parse(localStorage.getItem('py21_progress')||'{}'),bar=document.getElementById('progressBar');bar.innerHTML='';for(let i=1;i<=21;i++){const d=document.createElement('div');d.className='progress-dot';if(p[`day${i}`]?.completed)d.classList.add('done');if(i===5)d.classList.add('current');d.title=`Day ${i}`;bar.appendChild(d)}}
+render();
+</script>
+</body>
+</html>
